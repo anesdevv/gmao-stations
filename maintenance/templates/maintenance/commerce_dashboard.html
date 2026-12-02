@@ -1,0 +1,150 @@
+{% extends "maintenance/base.html" %}
+{% load gmao_tags %}
+
+{% block title %}Département Commerce — GMAO Stations{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">Tableau de bord — Département Commerce</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    Validez les nouvelles pannes déclarées par les stations et transmettez les rapports terminés pour archivage.
+  </p>
+</div>
+
+<div class="space-y-8">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Section A — Nouvelles pannes déclarées</h2>
+        <p class="text-xs text-slate-500">Tickets en attente de validation et de transmission au Département Technique.</p>
+      </div>
+      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+        {{ declared_tickets|length }} en attente
+      </span>
+    </div>
+
+    {% if declared_tickets %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Référence</th>
+            <th class="px-4 py-3">Station</th>
+            <th class="px-4 py-3">Équipement</th>
+            <th class="px-4 py-3">Urgence</th>
+            <th class="px-4 py-3">Description</th>
+            <th class="px-4 py-3">Déclarée le</th>
+            <th class="px-4 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+          {% for ticket in declared_tickets %}
+          <tr class="hover:bg-slate-50/70">
+            <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-slate-900">
+              {{ ticket.reference }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <p class="font-medium text-slate-900">{{ ticket.station.name }}</p>
+              <p class="text-xs text-slate-500">{{ ticket.station.code }} • {{ ticket.station.location }}</p>
+            </td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ ticket.equipment }}</td>
+            <td class="whitespace-nowrap px-4 py-3">{% urgency_badge ticket.urgency %}</td>
+            <td class="max-w-xs px-4 py-3 text-xs text-slate-600">{{ ticket.description }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+              {{ ticket.created_at|date:"d/m/Y H:i" }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <form method="post" action="{% url 'maintenance:commerce_forward' ticket.id %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-700"
+                >
+                  Valider &amp; Transmettre au Technique
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-500">
+      Aucune nouvelle panne en attente de validation.
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Section B — Rapports d'intervention soumis</h2>
+        <p class="text-xs text-slate-500">Vérifiez les rapports remplis par le Groupe Technique avant archivage définitif.</p>
+      </div>
+      <span class="rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
+        {{ submitted_reports|length }} à archiver
+      </span>
+    </div>
+
+    {% if submitted_reports %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Référence</th>
+            <th class="px-4 py-3">Station</th>
+            <th class="px-4 py-3">Équipement</th>
+            <th class="px-4 py-3">Chef de station</th>
+            <th class="px-4 py-3">Soumis le</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+          {% for ticket in submitted_reports %}
+          <tr class="hover:bg-slate-50/70">
+            <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-slate-900">
+              {{ ticket.reference }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+              {{ ticket.station.name }}
+            </td>
+            <td class="px-4 py-3 text-slate-700">{{ ticket.equipment }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+              {{ ticket.report.chef_station_name }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+              {{ ticket.report.submitted_at|date:"d/m/Y H:i" }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <div class="inline-flex items-center gap-2">
+                <a
+                  href="{% url 'maintenance:report_detail' ticket.id %}"
+                  class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Aperçu du rapport
+                </a>
+                <form method="post" action="{% url 'maintenance:commerce_archive' ticket.id %}">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                  >
+                    Transmettre pour Archivage
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-500">
+      Aucun rapport d'intervention en attente d'archivage.
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

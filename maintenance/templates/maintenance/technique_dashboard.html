@@ -1,0 +1,199 @@
+{% extends "maintenance/base.html" %}
+{% load gmao_tags %}
+
+{% block title %}Département Technique — GMAO Stations{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">Tableau de bord — Département Technique</h1>
+  <p class="mt-1 text-sm text-slate-600">
+    Affectez les équipes d'intervention aux pannes validées et consultez l'archive permanente des rapports.
+  </p>
+</div>
+
+<div class="space-y-8">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-6 py-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Section A — Pannes à affecter</h2>
+        <p class="text-xs text-slate-500">Désignez le Groupe Technique et les outils nécessaires pour chaque ticket validé.</p>
+      </div>
+      <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
+        {{ pending_tickets|length }} à affecter
+      </span>
+    </div>
+
+    {% if pending_tickets %}
+    <div class="divide-y divide-slate-200">
+      {% for ticket in pending_tickets %}
+      <div class="p-6">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-base font-bold text-slate-900">{{ ticket.reference }}</span>
+              {% urgency_badge ticket.urgency %}
+              {% status_badge ticket.status %}
+            </div>
+            <p class="mt-1 text-sm font-semibold text-slate-800">
+              {{ ticket.station.name }} ({{ ticket.station.code }}) — {{ ticket.station.location }}
+            </p>
+            <p class="mt-1 text-sm text-slate-700">
+              <span class="font-medium text-slate-900">Équipement :</span> {{ ticket.equipment }}
+            </p>
+            <p class="mt-1 text-xs text-slate-600">{{ ticket.description }}</p>
+          </div>
+          <p class="text-xs text-slate-500">
+            Transmise le {{ ticket.forwarded_at|date:"d/m/Y H:i" }}
+          </p>
+        </div>
+
+        <form method="post" action="{% url 'maintenance:technique_assign' ticket.id %}" class="grid grid-cols-1 gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-12">
+          {% csrf_token %}
+          {% if invalid_ticket_id == ticket.id and invalid_form %}
+            <div class="md:col-span-5">
+              <label class="mb-1 block text-xs font-semibold text-slate-700">Membres du Groupe Technique</label>
+              {{ invalid_form.technicians_names }}
+              {% if invalid_form.technicians_names.errors %}
+              <p class="mt-1 text-xs text-red-600">{{ invalid_form.technicians_names.errors|striptags }}</p>
+              {% endif %}
+            </div>
+            <div class="md:col-span-5">
+              <label class="mb-1 block text-xs font-semibold text-slate-700">Outils et matériel prévus</label>
+              {{ invalid_form.planned_tools }}
+              {% if invalid_form.planned_tools.errors %}
+              <p class="mt-1 text-xs text-red-600">{{ invalid_form.planned_tools.errors|striptags }}</p>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="md:col-span-5">
+              <label class="mb-1 block text-xs font-semibold text-slate-700">Membres du Groupe Technique</label>
+              {{ default_assign_form.technicians_names }}
+            </div>
+            <div class="md:col-span-5">
+              <label class="mb-1 block text-xs font-semibold text-slate-700">Outils et matériel prévus</label>
+              {{ default_assign_form.planned_tools }}
+            </div>
+          {% endif %}
+          <div class="flex items-end md:col-span-2">
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              Affecter l'équipe
+            </button>
+          </div>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-500">
+      Aucune panne validée en attente d'affectation technique.
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">Section B — Rapports archivés (Sauvegardés)</h2>
+          <p class="text-xs text-slate-500">Historique permanent consultable et imprimable au format A4.</p>
+        </div>
+        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+          {{ archived_tickets|length }} archivé(s)
+        </span>
+      </div>
+
+      <form method="get" action="{% url 'maintenance:technique_dashboard' %}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div class="sm:col-span-5">
+          <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Rechercher par référence (PAN-001), station ou équipement..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          >
+        </div>
+        <div class="sm:col-span-4">
+          <select
+            name="station"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          >
+            <option value="">Toutes les stations</option>
+            {% for st in stations %}
+            <option value="{{ st.id }}" {% if station_filter == st.id|stringformat:"s" %}selected{% endif %}>
+              {{ st.name }} ({{ st.code }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-3">
+          <button
+            type="submit"
+            class="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+          >
+            Filtrer
+          </button>
+          {% if query or station_filter %}
+          <a
+            href="{% url 'maintenance:technique_dashboard' %}"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Effacer
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    {% if archived_tickets %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Référence</th>
+            <th class="px-4 py-3">Station</th>
+            <th class="px-4 py-3">Équipement</th>
+            <th class="px-4 py-3">Chef de station</th>
+            <th class="px-4 py-3">Archivée le</th>
+            <th class="px-4 py-3 text-right">Rapport</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+          {% for ticket in archived_tickets %}
+          <tr class="hover:bg-slate-50/70">
+            <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-slate-900">
+              {{ ticket.reference }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+              {{ ticket.station.name }}
+            </td>
+            <td class="px-4 py-3 text-slate-700">{{ ticket.equipment }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-slate-700">
+              {{ ticket.report.chef_station_name }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+              {{ ticket.archived_at|date:"d/m/Y H:i" }}
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <a
+                href="{% url 'maintenance:report_detail' ticket.id %}"
+                class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              >
+                Voir / Imprimer PDF
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-500">
+      Aucun rapport archivé ne correspond à votre recherche.
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

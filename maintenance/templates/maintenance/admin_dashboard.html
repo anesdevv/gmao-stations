@@ -1,0 +1,369 @@
+{% extends "maintenance/base.html" %}
+{% load gmao_tags %}
+
+{% block title %}Console Administration — GMAO Stations{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Console d'Administration GMAO</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Gestion centralisée des comptes utilisateurs, des stations et de l'ensemble des tickets et rapports.
+    </p>
+  </div>
+  <a
+    href="/admin/"
+    class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+  >
+    Ouvrir Django Admin
+  </a>
+</div>
+
+<div class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Comptes</p>
+    <p class="mt-1 text-2xl font-bold text-slate-900">{{ stats.total_users }}</p>
+    <p class="text-[11px] text-emerald-600">{{ stats.active_users }} actif(s)</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Stations</p>
+    <p class="mt-1 text-2xl font-bold text-slate-900">{{ stats.total_stations }}</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Total tickets</p>
+    <p class="mt-1 text-2xl font-bold text-slate-900">{{ stats.total_tickets }}</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Tickets ouverts</p>
+    <p class="mt-1 text-2xl font-bold text-amber-600">{{ stats.open_tickets }}</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Archivés</p>
+    <p class="mt-1 text-2xl font-bold text-emerald-600">{{ stats.archived_tickets }}</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500">Accès rapide</p>
+    <div class="mt-2 flex flex-wrap gap-1 text-[11px]">
+      <a href="{% url 'maintenance:commerce_dashboard' %}" class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 hover:bg-slate-200">Commerce</a>
+      <a href="{% url 'maintenance:technique_dashboard' %}" class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 hover:bg-slate-200">Tech</a>
+      <a href="{% url 'maintenance:groupe_dashboard' %}" class="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700 hover:bg-slate-200">Groupe</a>
+    </div>
+  </div>
+</div>
+
+<div class="space-y-8">
+  <!-- Section 1: Comptes Utilisateurs -->
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="text-lg font-semibold text-slate-900">1. Gestion des comptes utilisateurs</h2>
+      <p class="text-xs text-slate-500">Créez, modifiez, activez/désactivez ou supprimez des comptes pour chaque rôle.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <h3 class="text-sm font-semibold text-slate-900">Créer un nouveau compte</h3>
+          <form method="post" action="{% url 'maintenance:admin_user_create' %}" class="mt-3 space-y-3">
+            {% csrf_token %}
+            {% if user_form.non_field_errors %}
+            <div class="rounded border border-red-200 bg-red-50 p-2 text-xs text-red-700">
+              {{ user_form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            {% for field in user_form %}
+              {% if field.name == 'is_active' %}
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                {{ field }} {{ field.label }}
+              </label>
+              {% else %}
+              <div>
+                <label for="{{ field.id_for_label }}" class="mb-1 block text-xs font-medium text-slate-700">
+                  {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                <p class="mt-1 text-xs text-red-600">{{ field.errors|striptags }}</p>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Créer le compte
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-3 py-2.5">Identifiant</th>
+                <th class="px-3 py-2.5">Rôle</th>
+                <th class="px-3 py-2.5">Station</th>
+                <th class="px-3 py-2.5">État</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              {% for account in users %}
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-3 py-2.5">
+                  <p class="font-mono text-xs font-semibold text-slate-900">{{ account.username }}</p>
+                  {% if account.get_full_name or account.email %}
+                  <p class="text-[11px] text-slate-500">{{ account.get_full_name }} {{ account.email }}</p>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-800">
+                  {{ account.get_role_display|default:"Superuser" }}
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">
+                  {% if account.station %}{{ account.station.name }} ({{ account.station.code }}){% else %}—{% endif %}
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5">
+                  {% if account.is_active %}
+                  <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Actif</span>
+                  {% else %}
+                  <span class="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-800">Désactivé</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right text-xs">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href="{% url 'maintenance:admin_user_edit' account.id %}"
+                      class="rounded border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Modifier
+                    </a>
+                    {% if account.id != user.id %}
+                    <form method="post" action="{% url 'maintenance:admin_user_toggle' account.id %}">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        class="rounded border border-amber-300 bg-amber-50 px-2 py-1 font-medium text-amber-800 hover:bg-amber-100"
+                      >
+                        {% if account.is_active %}Désactiver{% else %}Activer{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'maintenance:admin_user_delete' account.id %}" onsubmit="return confirm('Supprimer le compte {{ account.username }} ?');">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        class="rounded border border-red-200 bg-red-50 px-2 py-1 font-medium text-red-700 hover:bg-red-100"
+                      >
+                        Supprimer
+                      </button>
+                    </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Stations -->
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="text-lg font-semibold text-slate-900">2. Gestion des stations</h2>
+      <p class="text-xs text-slate-500">Ajoutez ou mettez à jour les stations du réseau.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <h3 class="text-sm font-semibold text-slate-900">Ajouter une station</h3>
+          <form method="post" action="{% url 'maintenance:admin_station_create' %}" class="mt-3 space-y-3">
+            {% csrf_token %}
+            {% for field in station_form %}
+            <div>
+              <label for="{{ field.id_for_label }}" class="mb-1 block text-xs font-medium text-slate-700">
+                {{ field.label }}
+              </label>
+              {{ field }}
+              {% if field.errors %}
+              <p class="mt-1 text-xs text-red-600">{{ field.errors|striptags }}</p>
+              {% endif %}
+            </div>
+            {% endfor %}
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Ajouter la station
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8">
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th class="px-3 py-2.5">Code</th>
+                <th class="px-3 py-2.5">Nom</th>
+                <th class="px-3 py-2.5">Localisation</th>
+                <th class="px-3 py-2.5">Comptes / Tickets</th>
+                <th class="px-3 py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              {% for st in stations %}
+              <tr class="hover:bg-slate-50/70">
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs font-semibold text-slate-900">{{ st.code }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-900">{{ st.name }}</td>
+                <td class="px-3 py-2.5 text-xs text-slate-600">{{ st.location }}</td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">
+                  {{ st.user_count }} compte(s) • {{ st.ticket_count }} ticket(s)
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right text-xs">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href="{% url 'maintenance:admin_station_edit' st.id %}"
+                      class="rounded border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Modifier
+                    </a>
+                    <form method="post" action="{% url 'maintenance:admin_station_delete' st.id %}" onsubmit="return confirm('Supprimer la station {{ st.name }} et ses tickets associés ?');">
+                      {% csrf_token %}
+                      <button
+                        type="submit"
+                        class="rounded border border-red-200 bg-red-50 px-2 py-1 font-medium text-red-700 hover:bg-red-100"
+                      >
+                        Supprimer
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="p-6 text-center text-xs text-slate-500">Aucune station enregistrée.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Tous les tickets -->
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="text-lg font-semibold text-slate-900">3. Supervision globale des tickets &amp; rapports</h2>
+      <p class="text-xs text-slate-500">Consultez, filtrez, modifiez ou supprimez n'importe quel ticket.</p>
+
+      <form method="get" action="{% url 'maintenance:admin_dashboard' %}" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div class="sm:col-span-4">
+          <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Référence, station ou équipement..."
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+          >
+        </div>
+        <div class="sm:col-span-3">
+          <select name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+            <option value="">Tous les statuts</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <select name="station" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+            <option value="">Toutes les stations</option>
+            {% for st in stations %}
+            <option value="{{ st.id }}" {% if station_filter == st.id|stringformat:"s" %}selected{% endif %}>
+              {{ st.name }} ({{ st.code }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-2">
+          <button type="submit" class="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+            Filtrer
+          </button>
+          {% if query or status_filter or station_filter %}
+          <a href="{% url 'maintenance:admin_dashboard' %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+            RAZ
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    {% if tickets %}
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Référence</th>
+            <th class="px-4 py-3">Station</th>
+            <th class="px-4 py-3">Équipement</th>
+            <th class="px-4 py-3">Urgence</th>
+            <th class="px-4 py-3">Statut</th>
+            <th class="px-4 py-3">Créé le</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 bg-white">
+          {% for ticket in tickets %}
+          <tr class="hover:bg-slate-50/70">
+            <td class="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold text-slate-900">{{ ticket.reference }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-800">{{ ticket.station.name }}</td>
+            <td class="px-4 py-3 text-xs text-slate-700">{{ ticket.equipment }}</td>
+            <td class="whitespace-nowrap px-4 py-3">{% urgency_badge ticket.urgency %}</td>
+            <td class="whitespace-nowrap px-4 py-3">{% status_badge ticket.status %}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">{{ ticket.created_at|date:"d/m/Y H:i" }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right text-xs">
+              <div class="inline-flex items-center gap-1.5">
+                {% if ticket.report %}
+                <a
+                  href="{% url 'maintenance:report_detail' ticket.id %}"
+                  class="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700 hover:bg-emerald-100"
+                >
+                  Rapport
+                </a>
+                {% endif %}
+                <a
+                  href="{% url 'maintenance:admin_ticket_edit' ticket.id %}"
+                  class="rounded border border-slate-300 px-2 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Modifier
+                </a>
+                <form method="post" action="{% url 'maintenance:admin_ticket_delete' ticket.id %}" onsubmit="return confirm('Supprimer définitivement le ticket {{ ticket.reference }} ?');">
+                  {% csrf_token %}
+                  <button
+                    type="submit"
+                    class="rounded border border-red-200 bg-red-50 px-2 py-1 font-medium text-red-700 hover:bg-red-100"
+                  >
+                    Supprimer
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-500">Aucun ticket ne correspond à ces critères.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "maintenance/base.html" %}
+{% load gmao_tags %}
+
+{% block title %}Espace Station — {{ station.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Espace Station — {{ station.name }}</h1>
+    <p class="mt-1 text-sm text-slate-600">
+      Code : <span class="font-mono font-semibold text-slate-800">{{ station.code }}</span>
+      • Localisation : {{ station.location }}
+    </p>
+  </div>
+
+  {% if all_stations %}
+  <form method="get" action="{% url 'maintenance:station_dashboard' %}" class="flex items-center gap-2">
+    <label for="station_switch" class="text-xs font-semibold text-slate-600">Station active :</label>
+    <select
+      id="station_switch"
+      name="station"
+      onchange="this.form.submit()"
+      class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+    >
+      {% for st in all_stations %}
+      <option value="{{ st.id }}" {% if st.id == station.id %}selected{% endif %}>
+        {{ st.name }} ({{ st.code }})
+      </option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <section class="lg:col-span-5">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Déclarer une panne technique</h2>
+      <p class="mt-1 text-xs text-slate-500">
+        Chaque signalement crée un ticket suivi jusqu'à l'archivage du rapport.
+      </p>
+
+      <form method="post" action="{% url 'maintenance:station_dashboard' %}" class="mt-5 space-y-4">
+        {% csrf_token %}
+        {% if all_stations %}
+        <input type="hidden" name="station_id" value="{{ station.id }}">
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div>
+          <label for="{{ form.equipment.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">
+            {{ form.equipment.label }}
+          </label>
+          {{ form.equipment }}
+          {% if form.equipment.errors %}
+          <p class="mt-1 text-xs text-red-600">{{ form.equipment.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.urgency.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">
+            {{ form.urgency.label }}
+          </label>
+          {{ form.urgency }}
+          {% if form.urgency.errors %}
+          <p class="mt-1 text-xs text-red-600">{{ form.urgency.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.description.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">
+            {{ form.description.label }}
+          </label>
+          {{ form.description }}
+          {% if form.description.errors %}
+          <p class="mt-1 text-xs text-red-600">{{ form.description.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+        >
+          Enregistrer la panne
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section class="lg:col-span-7">
+    <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-6 py-4">
+        <h2 class="text-lg font-semibold text-slate-900">Mes tickets de panne</h2>
+        <p class="text-xs text-slate-500">Suivi en temps réel des pannes déclarées par votre station.</p>
+      </div>
+
+      {% if tickets %}
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Référence</th>
+              <th class="px-4 py-3">Équipement</th>
+              <th class="px-4 py-3">Urgence</th>
+              <th class="px-4 py-3">Déclarée le</th>
+              <th class="px-4 py-3">Statut</th>
+              <th class="px-4 py-3 text-right">Rapport</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            {% for ticket in tickets %}
+            <tr class="hover:bg-slate-50/70">
+              <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-slate-900">
+                {{ ticket.reference }}
+              </td>
+              <td class="px-4 py-3">
+                <p class="font-medium text-slate-900">{{ ticket.equipment }}</p>
+                <p class="mt-0.5 line-clamp-1 text-xs text-slate-500">{{ ticket.description }}</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3">
+                {% urgency_badge ticket.urgency %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+                {{ ticket.created_at|date:"d/m/Y H:i" }}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3">
+                {% status_badge ticket.status %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                {% if ticket.status == 'ARCHIVEE' %}
+                <a
+                  href="{% url 'maintenance:report_detail' ticket.id %}"
+                  class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                >
+                  Voir / PDF
+                </a>
+                {% else %}
+                <span class="text-xs text-slate-400">En cours</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-8 text-center text-sm text-slate-500">
+        Aucune panne déclarée pour cette station pour le moment.
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
