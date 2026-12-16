@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -108,8 +109,11 @@ def station_dashboard(request):
             if request.user.is_admin_user:
                 return redirect(f"{request.path}?station={station.id}")
             return redirect('maintenance:station_dashboard')
+        active_tab = 'declarer'
     else:
         form = TicketCreateForm()
+        tab_param = request.GET.get('tab', 'carnet')
+        active_tab = tab_param if tab_param in ('carnet', 'declarer') else 'carnet'
 
     tickets = Ticket.objects.filter(station=station).select_related('station')
     return render(
@@ -120,6 +124,9 @@ def station_dashboard(request):
             'all_stations': all_stations,
             'form': form,
             'tickets': tickets,
+            'active_tab': active_tab,
+            'open_count': tickets.exclude(status=Ticket.Status.ARCHIVEE).count(),
+            'archived_count': tickets.filter(status=Ticket.Status.ARCHIVEE).count(),
         },
     )
 
@@ -134,12 +141,16 @@ def commerce_dashboard(request):
         status=Ticket.Status.RAPPORT_SOUMIS
     ).select_related('station', 'report')
 
+    tab_param = request.GET.get('tab', 'valider')
+    active_tab = tab_param if tab_param in ('valider', 'archiver') else 'valider'
+
     return render(
         request,
         'maintenance/commerce_dashboard.html',
         {
             'declared_tickets': declared_tickets,
             'submitted_reports': submitted_reports,
+            'active_tab': active_tab,
         },
     )
 
@@ -185,6 +196,8 @@ def commerce_archive_ticket(request, ticket_id: int):
         request,
         f"Rapport {ticket.reference} archivé définitivement dans l'historique Technique.",
     )
+    if request.POST.get('next_tab') == 'archiver':
+        return redirect(f"{reverse('maintenance:commerce_dashboard')}?tab=archiver")
     return redirect('maintenance:commerce_dashboard')
 
 
@@ -210,12 +223,20 @@ def _technique_context(request, invalid_ticket_id=None, invalid_form=None):
     if station_filter:
         archived_tickets = archived_tickets.filter(station_id=station_filter)
 
+    if invalid_ticket_id is not None:
+        active_tab = 'affecter'
+    elif query or station_filter or request.GET.get('tab') == 'archives':
+        active_tab = 'archives'
+    else:
+        active_tab = 'affecter'
+
     return {
         'pending_tickets': pending_tickets,
         'archived_tickets': archived_tickets,
         'stations': Station.objects.all(),
         'query': query,
         'station_filter': station_filter,
+        'active_tab': active_tab,
         'default_assign_form': TechnicianAssignForm(),
         'invalid_ticket_id': invalid_ticket_id,
         'invalid_form': invalid_form,
@@ -272,7 +293,10 @@ def groupe_dashboard(request):
     return render(
         request,
         'maintenance/groupe_dashboard.html',
-        {'assigned_tickets': assigned_tickets},
+        {
+            'assigned_tickets': assigned_tickets,
+            'urgent_count': assigned_tickets.filter(urgency=Ticket.Urgency.URGENTE).count(),
+        },
     )
 
 
@@ -359,7 +383,7 @@ def report_detail(request, ticket_id: int):
     )
 
 
-def _admin_dashboard_context(request, user_form=None, station_form=None):
+def _admin_dashboard_context(request, user_form=None, station_form=None, active_tab=None):
     query = request.GET.get('q', '').strip()
     status_filter = request.GET.get('status', '').strip()
     station_filter = request.GET.get('station', '').strip()
@@ -377,6 +401,17 @@ def _admin_dashboard_context(request, user_form=None, station_form=None):
     if station_filter:
         tickets = tickets.filter(station_id=station_filter)
 
+    if active_tab is None:
+        if query or status_filter or station_filter:
+            active_tab = 'tickets'
+        else:
+            tab_param = request.GET.get('tab', 'apercu')
+            active_tab = (
+                tab_param
+                if tab_param in ('apercu', 'utilisateurs', 'stations', 'tickets')
+                else 'apercu'
+            )
+
     users = User.objects.select_related('station').order_by('role', 'username')
     stations = Station.objects.annotate(
         ticket_count=Count('tickets', distinct=True),
@@ -387,11 +422,13 @@ def _admin_dashboard_context(request, user_form=None, station_form=None):
         'users': users,
         'stations': stations,
         'tickets': tickets,
+        'recent_tickets': Ticket.objects.select_related('station').all()[:5],
         'user_form': user_form or AdminUserCreateForm(),
         'station_form': station_form or StationForm(),
         'query': query,
         'status_filter': status_filter,
         'station_filter': station_filter,
+        'active_tab': active_tab,
         'status_choices': Ticket.Status.choices,
         'stats': {
             'total_users': users.count(),
@@ -402,6 +439,15 @@ def _admin_dashboard_context(request, user_form=None, station_form=None):
             'archived_tickets': Ticket.objects.filter(status=Ticket.Status.ARCHIVEE).count(),
         },
     }
+
+
+def _redirect_admin_tab(request, default_tab: str = ''):
+    next_tab = request.POST.get('next_tab', '').strip()
+    if next_tab in ('utilisateurs', 'stations', 'tickets'):
+        return redirect(f"{reverse('maintenance:admin_dashboard')}?tab={next_tab}")
+    if default_tab in ('utilisateurs', 'stations', 'tickets'):
+        return redirect(f"{reverse('maintenance:admin_dashboard')}?tab={default_tab}")
+    return redirect('maintenance:admin_dashboard')
 
 
 @role_required(User.Role.ADMIN)
@@ -421,13 +467,13 @@ def admin_user_create(request):
             request,
             f"Compte « {new_user.username} » ({new_user.get_role_display()}) créé avec succès.",
         )
-        return redirect('maintenance:admin_dashboard')
+        return _redirect_admin_tab(request)
 
     messages.error(request, "Impossible de créer le compte : vérifiez les champs saisis.")
     return render(
         request,
         'maintenance/admin_dashboard.html',
-        _admin_dashboard_context(request, user_form=form),
+        _admin_dashboard_context(request, user_form=form, active_tab='utilisateurs'),
     )
 
 
@@ -470,7 +516,7 @@ def admin_user_toggle(request, user_id: int):
     target_user.save(update_fields=['is_active'])
     state_label = "activé" if target_user.is_active else "désactivé"
     messages.success(request, f"Compte « {target_user.username} » {state_label}.")
-    return redirect('maintenance:admin_dashboard')
+    return _redirect_admin_tab(request)
 
 
 @role_required(User.Role.ADMIN)
@@ -485,7 +531,7 @@ def admin_user_delete(request, user_id: int):
     username = target_user.username
     target_user.delete()
     messages.success(request, f"Compte « {username} » supprimé.")
-    return redirect('maintenance:admin_dashboard')
+    return _redirect_admin_tab(request)
 
 
 @role_required(User.Role.ADMIN)
@@ -496,13 +542,13 @@ def admin_station_create(request):
     if form.is_valid():
         station = form.save()
         messages.success(request, f"Station « {station.name} ({station.code}) » ajoutée.")
-        return redirect('maintenance:admin_dashboard')
+        return _redirect_admin_tab(request)
 
     messages.error(request, "Impossible d'ajouter la station : vérifiez les champs.")
     return render(
         request,
         'maintenance/admin_dashboard.html',
-        _admin_dashboard_context(request, station_form=form),
+        _admin_dashboard_context(request, station_form=form, active_tab='stations'),
     )
 
 
@@ -534,7 +580,7 @@ def admin_station_delete(request, station_id: int):
     label = str(station)
     station.delete()
     messages.success(request, f"Station « {label} » supprimée.")
-    return redirect('maintenance:admin_dashboard')
+    return _redirect_admin_tab(request)
 
 
 @role_required(User.Role.ADMIN)
@@ -571,4 +617,4 @@ def admin_ticket_delete(request, ticket_id: int):
     ref = ticket.reference
     ticket.delete()
     messages.success(request, f"Ticket {ref} supprimé.")
-    return redirect('maintenance:admin_dashboard')
+    return _redirect_admin_tab(request)

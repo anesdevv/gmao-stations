@@ -11,38 +11,131 @@
   </div>
 </div>
 
-<div class="stats-strip">
-  <div class="stat-tile">
-    <p class="stat-label">Comptes</p>
-    <p class="stat-value">{{ stats.total_users }}</p>
-    <p class="stat-note">{{ stats.active_users }} actif(s)</p>
-  </div>
-  <div class="stat-tile">
-    <p class="stat-label">Stations</p>
-    <p class="stat-value">{{ stats.total_stations }}</p>
-  </div>
-  <div class="stat-tile">
-    <p class="stat-label">Total tickets</p>
-    <p class="stat-value">{{ stats.total_tickets }}</p>
-  </div>
-  <div class="stat-tile">
-    <p class="stat-label">Tickets ouverts</p>
-    <p class="stat-value" style="color: var(--accent);">{{ stats.open_tickets }}</p>
-  </div>
-  <div class="stat-tile">
-    <p class="stat-label">Archivés</p>
-    <p class="stat-value" style="color: var(--success);">{{ stats.archived_tickets }}</p>
-  </div>
-</div>
+<nav class="section-tabs" aria-label="Sections administration">
+  <a href="{% url 'maintenance:admin_dashboard' %}" class="section-tab {% if active_tab == 'apercu' %}is-active{% endif %}">
+    <span>Vue d'ensemble</span>
+  </a>
+  <a href="{% url 'maintenance:admin_dashboard' %}?tab=utilisateurs" class="section-tab {% if active_tab == 'utilisateurs' %}is-active{% endif %}">
+    <span>Utilisateurs</span>
+    <span class="tab-count">{{ stats.total_users }}</span>
+  </a>
+  <a href="{% url 'maintenance:admin_dashboard' %}?tab=stations" class="section-tab {% if active_tab == 'stations' %}is-active{% endif %}">
+    <span>Stations</span>
+    <span class="tab-count">{{ stats.total_stations }}</span>
+  </a>
+  <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="section-tab {% if active_tab == 'tickets' %}is-active{% endif %}">
+    <span>Tickets &amp; Rapports</span>
+    <span class="tab-count">{{ stats.total_tickets }}</span>
+  </a>
+</nav>
 
-<div class="stack-lg">
+{% if active_tab == 'apercu' %}
+  <div class="stats-strip stats-strip-4">
+    <div class="stat-tile">
+      <p class="stat-label">Comptes</p>
+      <p class="stat-value">{{ stats.total_users }}</p>
+      <p class="stat-note">{{ stats.active_users }} actif(s)</p>
+    </div>
+    <div class="stat-tile">
+      <p class="stat-label">Stations</p>
+      <p class="stat-value">{{ stats.total_stations }}</p>
+      <p class="stat-note">District Tlemcen</p>
+    </div>
+    <div class="stat-tile">
+      <p class="stat-label">Tickets ouverts</p>
+      <p class="stat-value">{{ stats.open_tickets }}</p>
+      <p class="stat-note">En cours de circuit</p>
+    </div>
+    <div class="stat-tile">
+      <p class="stat-label">Rapports archivés</p>
+      <p class="stat-value">{{ stats.archived_tickets }}</p>
+      <p class="stat-note">Consultables en PDF</p>
+    </div>
+  </div>
+
+  <div class="admin-overview-split">
+    <section class="surface">
+      <div class="surface-head">
+        <div>
+          <h2 class="surface-title">Activité récente</h2>
+          <p class="surface-desc">Dernières déclarations sur le réseau Tlemcen</p>
+        </div>
+        <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="btn btn-secondary btn-sm">Tout voir &rarr;</a>
+      </div>
+
+      {% if recent_tickets %}
+      <div class="table-wrap">
+        <table class="gmao-table">
+          <thead>
+            <tr>
+              <th>Réf.</th>
+              <th>Station</th>
+              <th>Équipement</th>
+              <th>Urgence</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in recent_tickets %}
+            <tr>
+              <td class="mono" data-label="Réf." style="font-weight: 500; white-space: nowrap;">{{ ticket.reference }}</td>
+              <td data-label="Station" style="font-weight: 500; white-space: nowrap;">{{ ticket.station.name }}</td>
+              <td class="cell-block-mobile" data-label="Équipement">{{ ticket.equipment }}</td>
+              <td data-label="Urgence" style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
+              <td data-label="Statut" style="white-space: nowrap;">{% status_badge ticket.status %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">Aucun ticket enregistré pour le moment</div>
+      {% endif %}
+    </section>
+
+    <section class="surface">
+      <div class="surface-head">
+        <div>
+          <h2 class="surface-title">Accès rapides</h2>
+          <p class="surface-desc">Sections d'administration</p>
+        </div>
+      </div>
+
+      <div class="quick-list">
+        <a href="{% url 'maintenance:admin_dashboard' %}?tab=utilisateurs" class="quick-row">
+          <div>
+            <div class="quick-row-title">Comptes utilisateurs</div>
+            <div class="quick-row-desc">Accès par service et station</div>
+          </div>
+          <span class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ stats.total_users }} &rarr;</span>
+        </a>
+        <a href="{% url 'maintenance:admin_dashboard' %}?tab=stations" class="quick-row">
+          <div>
+            <div class="quick-row-title">Stations Tlemcen</div>
+            <div class="quick-row-desc">Points du réseau rattaché</div>
+          </div>
+          <span class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ stats.total_stations }} &rarr;</span>
+        </a>
+        <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="quick-row">
+          <div>
+            <div class="quick-row-title">Tickets &amp; Rapports</div>
+            <div class="quick-row-desc">Filtres, édition et archives A4</div>
+          </div>
+          <span class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ stats.total_tickets }} &rarr;</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+{% elif active_tab == 'utilisateurs' %}
   <div class="split-admin">
     <section class="surface surface-pad">
       <h2 class="surface-title">Nouveau compte</h2>
-      <p class="surface-desc" style="margin-bottom: 16px;">Créez un accès pour un service ou une station.</p>
+      <p class="surface-desc" style="margin-bottom: 16px;">Accès pour un service ou une station</p>
 
       <form method="post" action="{% url 'maintenance:admin_user_create' %}" class="form-stack">
         {% csrf_token %}
+        <input type="hidden" name="next_tab" value="utilisateurs">
         {% if user_form.non_field_errors %}
         <div class="alert alert-error">{{ user_form.non_field_errors }}</div>
         {% endif %}
@@ -88,24 +181,24 @@
           <tbody>
             {% for account in users %}
             <tr>
-              <td>
+              <td data-label="Identifiant">
                 <p class="cell-title mono">{{ account.username }}</p>
                 {% if account.get_full_name or account.email %}
                 <p class="cell-sub">{{ account.get_full_name }} {{ account.email }}</p>
                 {% endif %}
               </td>
-              <td>{{ account.get_role_display|default:"Superuser" }}</td>
-              <td style="color: var(--ink-secondary);">
+              <td data-label="Rôle">{{ account.get_role_display|default:"Superuser" }}</td>
+              <td data-label="Station" style="color: var(--ink-secondary);">
                 {% if account.station %}{{ account.station.name }} ({{ account.station.code }}){% else %}—{% endif %}
               </td>
-              <td>
+              <td data-label="État">
                 {% if account.is_active %}
                 <span class="gmao-badge gmao-badge--archived"><span class="gmao-dot" aria-hidden="true"></span>Actif</span>
                 {% else %}
                 <span class="gmao-badge gmao-badge--urgent"><span class="gmao-dot" aria-hidden="true"></span>Désactivé</span>
                 {% endif %}
               </td>
-              <td class="col-right" style="white-space: nowrap;">
+              <td class="col-right" data-label="Actions" style="white-space: nowrap;">
                 <div class="actions-inline">
                   <a href="{% url 'maintenance:admin_user_edit' account.id %}" class="btn btn-secondary btn-sm">
                     Modifier
@@ -113,12 +206,14 @@
                   {% if account.id != user.id %}
                   <form method="post" action="{% url 'maintenance:admin_user_toggle' account.id %}">
                     {% csrf_token %}
+                    <input type="hidden" name="next_tab" value="utilisateurs">
                     <button type="submit" class="btn btn-secondary btn-sm">
                       {% if account.is_active %}Désactiver{% else %}Activer{% endif %}
                     </button>
                   </form>
                   <form method="post" action="{% url 'maintenance:admin_user_delete' account.id %}" onsubmit="return confirm('Supprimer le compte {{ account.username }} ?');">
                     {% csrf_token %}
+                    <input type="hidden" name="next_tab" value="utilisateurs">
                     <button type="submit" class="btn btn-danger-ghost btn-sm">Supprimer</button>
                   </form>
                   {% endif %}
@@ -132,13 +227,15 @@
     </section>
   </div>
 
+{% elif active_tab == 'stations' %}
   <div class="split-admin">
     <section class="surface surface-pad">
       <h2 class="surface-title">Ajouter une station</h2>
-      <p class="surface-desc" style="margin-bottom: 16px;">Réseau de la Wilaya de Tlemcen.</p>
+      <p class="surface-desc" style="margin-bottom: 16px;">Réseau de la Wilaya de Tlemcen</p>
 
       <form method="post" action="{% url 'maintenance:admin_station_create' %}" class="form-stack">
         {% csrf_token %}
+        <input type="hidden" name="next_tab" value="stations">
         {% for field in station_form %}
         <div>
           <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
@@ -175,19 +272,20 @@
           <tbody>
             {% for st in stations %}
             <tr>
-              <td class="mono" style="font-weight: 600; white-space: nowrap;">{{ st.code }}</td>
-              <td style="font-weight: 500; white-space: nowrap;">{{ st.name }}</td>
-              <td style="color: var(--ink-secondary);">{{ st.location }}</td>
-              <td class="tabular" style="white-space: nowrap; color: var(--ink-secondary);">
+              <td class="mono" data-label="Code" style="font-weight: 600; white-space: nowrap;">{{ st.code }}</td>
+              <td data-label="Nom" style="font-weight: 500; white-space: nowrap;">{{ st.name }}</td>
+              <td data-label="Localisation" style="color: var(--ink-secondary);">{{ st.location }}</td>
+              <td class="tabular" data-label="Activité" style="white-space: nowrap; color: var(--ink-secondary);">
                 {{ st.user_count }} compte(s) · {{ st.ticket_count }} ticket(s)
               </td>
-              <td class="col-right" style="white-space: nowrap;">
+              <td class="col-right" data-label="Actions" style="white-space: nowrap;">
                 <div class="actions-inline">
                   <a href="{% url 'maintenance:admin_station_edit' st.id %}" class="btn btn-secondary btn-sm">
                     Modifier
                   </a>
                   <form method="post" action="{% url 'maintenance:admin_station_delete' st.id %}" onsubmit="return confirm('Supprimer la station {{ st.name }} et ses tickets associés ?');">
                     {% csrf_token %}
+                    <input type="hidden" name="next_tab" value="stations">
                     <button type="submit" class="btn btn-danger-ghost btn-sm">Supprimer</button>
                   </form>
                 </div>
@@ -195,7 +293,7 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="5" class="empty-state">Aucune station enregistrée.</td>
+              <td colspan="5" class="empty-state">Aucune station enregistrée</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -204,6 +302,7 @@
     </section>
   </div>
 
+{% else %}
   <section class="surface">
     <div class="surface-head">
       <div>
@@ -213,7 +312,8 @@
       <span class="surface-count">{{ tickets|length }}</span>
     </div>
 
-    <form method="get" action="{% url 'maintenance:admin_dashboard' %}" class="filter-bar" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;">
+    <form method="get" action="{% url 'maintenance:admin_dashboard' %}" class="filter-bar filter-bar-admin">
+      <input type="hidden" name="tab" value="tickets">
       <input
         type="text"
         name="q"
@@ -238,7 +338,7 @@
       <div class="actions-inline">
         <button type="submit" class="btn btn-primary">Filtrer</button>
         {% if query or status_filter or station_filter %}
-        <a href="{% url 'maintenance:admin_dashboard' %}" class="btn btn-secondary">Effacer</a>
+        <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="btn btn-secondary">Effacer</a>
         {% endif %}
       </div>
     </form>
@@ -260,15 +360,15 @@
         <tbody>
           {% for ticket in tickets %}
           <tr>
-            <td class="mono" style="font-weight: 600; white-space: nowrap;">{{ ticket.reference }}</td>
-            <td style="font-weight: 500; white-space: nowrap;">{{ ticket.station.name }}</td>
-            <td>{{ ticket.equipment }}</td>
-            <td style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
-            <td style="white-space: nowrap;">{% status_badge ticket.status %}</td>
-            <td class="mono" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
+            <td class="mono" data-label="Réf." style="font-weight: 600; white-space: nowrap;">{{ ticket.reference }}</td>
+            <td data-label="Station" style="font-weight: 500; white-space: nowrap;">{{ ticket.station.name }}</td>
+            <td class="cell-block-mobile" data-label="Équipement">{{ ticket.equipment }}</td>
+            <td data-label="Urgence" style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
+            <td data-label="Statut" style="white-space: nowrap;">{% status_badge ticket.status %}</td>
+            <td class="mono" data-label="Créé le" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
               {{ ticket.created_at|date:"d/m/Y H:i" }}
             </td>
-            <td class="col-right" style="white-space: nowrap;">
+            <td class="col-right" data-label="Actions" style="white-space: nowrap;">
               <div class="actions-inline">
                 {% if ticket.report %}
                 <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-secondary btn-sm">
@@ -280,6 +380,7 @@
                 </a>
                 <form method="post" action="{% url 'maintenance:admin_ticket_delete' ticket.id %}" onsubmit="return confirm('Supprimer définitivement le ticket {{ ticket.reference }} ?');">
                   {% csrf_token %}
+                  <input type="hidden" name="next_tab" value="tickets">
                   <button type="submit" class="btn btn-danger-ghost btn-sm">Supprimer</button>
                 </form>
               </div>
@@ -290,8 +391,8 @@
       </table>
     </div>
     {% else %}
-    <div class="empty-state">Aucun ticket ne correspond à ces critères.</div>
+    <div class="empty-state">Aucun ticket ne correspond à ces critères</div>
     {% endif %}
   </section>
-</div>
+{% endif %}
 {% endblock %}

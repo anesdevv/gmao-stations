@@ -7,11 +7,102 @@
 <div class="page-head">
   <div>
     <h1 class="page-title">Département Technique</h1>
-    <p class="page-subtitle">Affectation des équipes d'intervention et registre des rapports archivés</p>
+    <p class="page-subtitle">Affectation des équipes d'intervention et registre des archives A4</p>
   </div>
 </div>
 
-<div class="stack-lg">
+<nav class="section-tabs" aria-label="Sections technique">
+  <a href="{% url 'maintenance:technique_dashboard' %}" class="section-tab {% if active_tab != 'archives' %}is-active{% endif %}">
+    <span>Pannes à affecter</span>
+    <span class="tab-count">{{ pending_tickets|length }}</span>
+  </a>
+  <a href="{% url 'maintenance:technique_dashboard' %}?tab=archives" class="section-tab {% if active_tab == 'archives' %}is-active{% endif %}">
+    <span>Registre des archives A4</span>
+    <span class="tab-count">{{ archived_tickets|length }}</span>
+  </a>
+</nav>
+
+{% if active_tab == 'archives' %}
+  <section class="surface">
+    <div class="surface-head">
+      <div>
+        <h2 class="surface-title">Registre des archives A4</h2>
+        <p class="surface-desc">Historique permanent consultable et imprimable en PDF</p>
+      </div>
+      <span class="surface-count">{{ archived_tickets|length }}</span>
+    </div>
+
+    <form method="get" action="{% url 'maintenance:technique_dashboard' %}" class="filter-bar">
+      <input type="hidden" name="tab" value="archives">
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="Référence, station ou équipement"
+        class="gmao-input"
+      >
+      <select name="station" class="gmao-select">
+        <option value="">Toutes les stations</option>
+        {% for st in stations %}
+        <option value="{{ st.id }}" {% if station_filter == st.id|stringformat:"s" %}selected{% endif %}>
+          {{ st.name }} ({{ st.code }})
+        </option>
+        {% endfor %}
+      </select>
+      <div class="actions-inline">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        {% if query or station_filter %}
+        <a href="{% url 'maintenance:technique_dashboard' %}?tab=archives" class="btn btn-secondary">
+          Effacer
+        </a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if archived_tickets %}
+    <div class="table-wrap">
+      <table class="gmao-table">
+        <thead>
+          <tr>
+            <th>Réf.</th>
+            <th>Station</th>
+            <th>Équipement</th>
+            <th>Chef de station</th>
+            <th>Archivée le</th>
+            <th class="col-right">Rapport</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in archived_tickets %}
+          <tr>
+            <td class="mono" data-label="Réf." style="font-weight: 600; white-space: nowrap;">
+              {{ ticket.reference }}
+            </td>
+            <td data-label="Station" style="font-weight: 600; white-space: nowrap;">
+              {{ ticket.station.name }}
+            </td>
+            <td class="cell-block-mobile" data-label="Équipement">{{ ticket.equipment }}</td>
+            <td data-label="Chef de station" style="white-space: nowrap;">{{ ticket.report.chef_station_name }}</td>
+            <td class="mono" data-label="Archivée le" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
+              {{ ticket.archived_at|date:"d/m/Y H:i" }}
+            </td>
+            <td class="col-right" data-label="Rapport" style="white-space: nowrap;">
+              <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-olive btn-sm">
+                Voir / PDF
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      Aucun rapport archivé ne correspond à votre recherche.
+    </div>
+    {% endif %}
+  </section>
+{% else %}
   <section class="surface">
     <div class="surface-head">
       <div>
@@ -73,8 +164,8 @@
             </div>
           {% endif %}
           <div>
-            <button type="submit" class="btn btn-primary" style="height: 40px;">
-              Affecter l'équipe
+            <button type="submit" class="btn btn-primary" style="height: 42px;">
+              Affecter l'équipe &rarr;
             </button>
           </div>
         </form>
@@ -83,88 +174,14 @@
     </div>
     {% else %}
     <div class="empty-state">
-      Aucune panne validée en attente d'affectation technique.
-    </div>
-    {% endif %}
-  </section>
-
-  <section class="surface">
-    <div class="surface-head">
-      <div>
-        <h2 class="surface-title">Rapports archivés</h2>
-        <p class="surface-desc">Historique consultable et imprimable au format A4</p>
-      </div>
-      <span class="surface-count">{{ archived_tickets|length }}</span>
-    </div>
-
-    <form method="get" action="{% url 'maintenance:technique_dashboard' %}" class="filter-bar">
-      <input
-        type="text"
-        name="q"
-        value="{{ query }}"
-        placeholder="Référence, station ou équipement"
-        class="gmao-input"
-      >
-      <select name="station" class="gmao-select">
-        <option value="">Toutes les stations</option>
-        {% for st in stations %}
-        <option value="{{ st.id }}" {% if station_filter == st.id|stringformat:"s" %}selected{% endif %}>
-          {{ st.name }} ({{ st.code }})
-        </option>
-        {% endfor %}
-      </select>
-      <div class="actions-inline">
-        <button type="submit" class="btn btn-primary">Filtrer</button>
-        {% if query or station_filter %}
-        <a href="{% url 'maintenance:technique_dashboard' %}" class="btn btn-secondary">
-          Effacer
+      Aucune panne validée en attente d'affectation technique
+      <div style="margin-top: 14px;">
+        <a href="{% url 'maintenance:technique_dashboard' %}?tab=archives" class="btn btn-secondary btn-sm">
+          Consulter les archives A4 &rarr;
         </a>
-        {% endif %}
       </div>
-    </form>
-
-    {% if archived_tickets %}
-    <div class="table-wrap">
-      <table class="gmao-table">
-        <thead>
-          <tr>
-            <th>Réf.</th>
-            <th>Station</th>
-            <th>Équipement</th>
-            <th>Chef de station</th>
-            <th>Archivée le</th>
-            <th class="col-right">Rapport</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ticket in archived_tickets %}
-          <tr>
-            <td class="mono" style="font-weight: 600; white-space: nowrap;">
-              {{ ticket.reference }}
-            </td>
-            <td style="font-weight: 500; white-space: nowrap;">
-              {{ ticket.station.name }}
-            </td>
-            <td>{{ ticket.equipment }}</td>
-            <td style="white-space: nowrap;">{{ ticket.report.chef_station_name }}</td>
-            <td class="mono" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
-              {{ ticket.archived_at|date:"d/m/Y H:i" }}
-            </td>
-            <td class="col-right" style="white-space: nowrap;">
-              <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-secondary btn-sm">
-                Voir / PDF
-              </a>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="empty-state">
-      Aucun rapport archivé ne correspond à votre recherche.
     </div>
     {% endif %}
   </section>
-</div>
+{% endif %}
 {% endblock %}

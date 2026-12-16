@@ -7,71 +7,22 @@
 <div class="page-head">
   <div>
     <h1 class="page-title">Département Commerce</h1>
-    <p class="page-subtitle">Validation des pannes déclarées et archivage des rapports d'intervention</p>
+    <p class="page-subtitle">Validation des pannes entrantes et archivage des rapports d'intervention</p>
   </div>
 </div>
 
-<div class="stack-lg">
-  <section class="surface">
-    <div class="surface-head">
-      <div>
-        <h2 class="surface-title">Pannes à valider</h2>
-        <p class="surface-desc">Tickets en attente de transmission au Département Technique</p>
-      </div>
-      <span class="surface-count">{{ declared_tickets|length }}</span>
-    </div>
+<nav class="section-tabs" aria-label="Sections commerce">
+  <a href="{% url 'maintenance:commerce_dashboard' %}" class="section-tab {% if active_tab != 'archiver' %}is-active{% endif %}">
+    <span>Pannes à valider</span>
+    <span class="tab-count">{{ declared_tickets|length }}</span>
+  </a>
+  <a href="{% url 'maintenance:commerce_dashboard' %}?tab=archiver" class="section-tab {% if active_tab == 'archiver' %}is-active{% endif %}">
+    <span>Rapports à archiver</span>
+    <span class="tab-count">{{ submitted_reports|length }}</span>
+  </a>
+</nav>
 
-    {% if declared_tickets %}
-    <div class="table-wrap">
-      <table class="gmao-table">
-        <thead>
-          <tr>
-            <th>Réf.</th>
-            <th>Station</th>
-            <th>Équipement</th>
-            <th>Urgence</th>
-            <th>Déclarée le</th>
-            <th class="col-right">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ticket in declared_tickets %}
-          <tr>
-            <td class="mono" style="font-weight: 600; white-space: nowrap;">
-              {{ ticket.reference }}
-            </td>
-            <td style="white-space: nowrap;">
-              <p class="cell-title">{{ ticket.station.name }}</p>
-              <p class="cell-sub">{{ ticket.station.code }} · {{ ticket.station.location }}</p>
-            </td>
-            <td>
-              <p class="cell-title">{{ ticket.equipment }}</p>
-              <p class="cell-sub clamp-2">{{ ticket.description }}</p>
-            </td>
-            <td style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
-            <td class="mono" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
-              {{ ticket.created_at|date:"d/m/Y H:i" }}
-            </td>
-            <td class="col-right" style="white-space: nowrap;">
-              <form method="post" action="{% url 'maintenance:commerce_forward' ticket.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary btn-sm">
-                  Transmettre au Technique
-                </button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <div class="empty-state">
-      Aucune nouvelle panne en attente de validation.
-    </div>
-    {% endif %}
-  </section>
-
+{% if active_tab == 'archiver' %}
   <section class="surface">
     <div class="surface-head">
       <div>
@@ -97,26 +48,27 @@
         <tbody>
           {% for ticket in submitted_reports %}
           <tr>
-            <td class="mono" style="font-weight: 600; white-space: nowrap;">
+            <td class="mono" data-label="Réf." style="font-weight: 600; white-space: nowrap;">
               {{ ticket.reference }}
             </td>
-            <td style="font-weight: 500; white-space: nowrap;">
+            <td data-label="Station" style="font-weight: 600; white-space: nowrap;">
               {{ ticket.station.name }}
             </td>
-            <td>{{ ticket.equipment }}</td>
-            <td style="white-space: nowrap;">{{ ticket.report.chef_station_name }}</td>
-            <td class="mono" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
+            <td class="cell-block-mobile" data-label="Équipement">{{ ticket.equipment }}</td>
+            <td data-label="Chef de station" style="white-space: nowrap;">{{ ticket.report.chef_station_name }}</td>
+            <td class="mono" data-label="Soumis le" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
               {{ ticket.report.submitted_at|date:"d/m/Y H:i" }}
             </td>
-            <td class="col-right" style="white-space: nowrap;">
+            <td class="col-right" data-label="Actions" style="white-space: nowrap;">
               <div class="actions-inline">
                 <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-secondary btn-sm">
-                  Aperçu
+                  Aperçu A4
                 </a>
                 <form method="post" action="{% url 'maintenance:commerce_archive' ticket.id %}">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-primary btn-sm">
-                    Archiver
+                  <input type="hidden" name="next_tab" value="archiver">
+                  <button type="submit" class="btn btn-olive btn-sm">
+                    Archiver &rarr;
                   </button>
                 </form>
               </div>
@@ -128,9 +80,76 @@
     </div>
     {% else %}
     <div class="empty-state">
-      Aucun rapport d'intervention en attente d'archivage.
+      Aucun rapport d'intervention en attente d'archivage
     </div>
     {% endif %}
   </section>
-</div>
+{% else %}
+  <section class="surface">
+    <div class="surface-head">
+      <div>
+        <h2 class="surface-title">Pannes à valider</h2>
+        <p class="surface-desc">Tickets déclarés par les stations de la Wilaya de Tlemcen</p>
+      </div>
+      <span class="surface-count">{{ declared_tickets|length }}</span>
+    </div>
+
+    {% if declared_tickets %}
+    <div class="table-wrap">
+      <table class="gmao-table">
+        <thead>
+          <tr>
+            <th>Réf.</th>
+            <th>Station</th>
+            <th>Équipement</th>
+            <th>Urgence</th>
+            <th>Déclarée le</th>
+            <th class="col-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in declared_tickets %}
+          <tr>
+            <td class="mono" data-label="Réf." style="font-weight: 600; white-space: nowrap;">
+              {{ ticket.reference }}
+            </td>
+            <td data-label="Station" style="white-space: nowrap;">
+              <p class="cell-title">{{ ticket.station.name }}</p>
+              <p class="cell-sub">{{ ticket.station.code }} · {{ ticket.station.location }}</p>
+            </td>
+            <td class="cell-block-mobile" data-label="Équipement">
+              <p class="cell-title">{{ ticket.equipment }}</p>
+              <p class="cell-sub clamp-2">{{ ticket.description }}</p>
+            </td>
+            <td data-label="Urgence" style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
+            <td class="mono" data-label="Déclarée le" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
+              {{ ticket.created_at|date:"d/m/Y H:i" }}
+            </td>
+            <td class="col-right" data-label="Action" style="white-space: nowrap;">
+              <form method="post" action="{% url 'maintenance:commerce_forward' ticket.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">
+                  Transmettre au Technique &rarr;
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      Aucune nouvelle panne en attente de validation
+      {% if submitted_reports %}
+      <div style="margin-top: 14px;">
+        <a href="{% url 'maintenance:commerce_dashboard' %}?tab=archiver" class="btn btn-olive btn-sm">
+          Voir {{ submitted_reports|length }} rapport(s) à archiver &rarr;
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+{% endif %}
 {% endblock %}

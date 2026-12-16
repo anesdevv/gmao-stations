@@ -1,98 +1,171 @@
 {% extends "maintenance/base.html" %}
+{% load static %}
 
-{% block title %}Connexion — GMAO Stations{% endblock %}
+{% block title %}Connexion — NAFTAL GMAO Tlemcen{% endblock %}
 
-{% block content %}
-<div class="auth-shell">
-  <div class="auth-card">
-    <div class="auth-head">
-      <h1 class="auth-title">Connexion</h1>
-      <p class="auth-subtitle">Portail de maintenance des stations — Wilaya de Tlemcen</p>
-    </div>
+{% block auth_content %}
+<section class="auth-split">
+  <div class="auth-left">
+    <a href="{% url 'maintenance:home' %}" class="auth-brand">
+      <img src="{% static 'maintenance/naftal-logo.png' %}" alt="Naftal" class="brand-logo-login">
+    </a>
 
-    {% if error_message %}
-    <div class="alert alert-error" style="margin-bottom: 16px;">
-      {{ error_message }}
-    </div>
-    {% endif %}
-
-    <form method="post" action="{% url 'maintenance:login' %}" class="form-stack">
-      {% csrf_token %}
-      {% if next %}
-      <input type="hidden" name="next" value="{{ next }}">
+    <div class="auth-form-box">
+      {% if messages %}
+      <div class="flash-list" role="status">
+        {% for message in messages %}
+        <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% else %}alert-info{% endif %}">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
       {% endif %}
 
-      <div>
-        <label for="id_username" class="field-label">Nom d'utilisateur</label>
-        <input
-          id="id_username"
-          name="username"
-          type="text"
-          required
-          autofocus
-          autocomplete="username"
-          placeholder="station_nord"
-          class="gmao-input"
-        >
-      </div>
+      <p class="auth-kicker">District Commercialisation · Tlemcen</p>
+      <h1 class="auth-title">Ouvrir le carnet</h1>
+      <p class="auth-subtitle">
+        Accès réservé aux stations-service et équipes techniques Naftal Tlemcen
+      </p>
 
-      <div>
-        <label for="id_password" class="field-label">Mot de passe</label>
-        <input
-          id="id_password"
-          name="password"
-          type="password"
-          required
-          autocomplete="current-password"
-          placeholder="••••••••"
-          class="gmao-input"
-        >
+      {% if error_message %}
+      <div class="alert alert-error" style="margin-bottom: 16px;">
+        {{ error_message }}
       </div>
+      {% endif %}
 
-      <button type="submit" class="btn btn-primary btn-block">
-        Se connecter
-      </button>
-    </form>
+      <form method="post" action="{% url 'maintenance:login' %}" class="form-stack">
+        {% csrf_token %}
+        {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div>
+          <label for="id_username" class="field-label">Identifiant de service</label>
+          <input
+            id="id_username"
+            name="username"
+            type="text"
+            required
+            autofocus
+            autocomplete="username"
+            placeholder="station_nord"
+            class="gmao-input"
+          >
+        </div>
+
+        <div>
+          <label for="id_password" class="field-label">Mot de passe</label>
+          <input
+            id="id_password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="gmao-input"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Se connecter &rarr;
+        </button>
+      </form>
+
+      <details class="demo-switcher">
+        <summary class="demo-toggle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Accès rapide par service</span>
+        </summary>
+        <div class="demo-grid">
+          <button type="button" onclick="fillDemo('station_nord')" class="demo-btn">
+            <span class="demo-btn-role">Station Nord (Chetouane)</span>
+            <span class="demo-btn-user">station_nord</span>
+          </button>
+          <button type="button" onclick="fillDemo('station_sud')" class="demo-btn">
+            <span class="demo-btn-role">Station Sud (Mansourah)</span>
+            <span class="demo-btn-user">station_sud</span>
+          </button>
+          <button type="button" onclick="fillDemo('station_centre')" class="demo-btn">
+            <span class="demo-btn-role">Station Centre (Tlemcen)</span>
+            <span class="demo-btn-user">station_centre</span>
+          </button>
+          <button type="button" onclick="fillDemo('commerce_mounia')" class="demo-btn">
+            <span class="demo-btn-role">Département Commerce</span>
+            <span class="demo-btn-user">commerce_mounia</span>
+          </button>
+          <button type="button" onclick="fillDemo('technique')" class="demo-btn">
+            <span class="demo-btn-role">Département Technique</span>
+            <span class="demo-btn-user">technique</span>
+          </button>
+          <button type="button" onclick="fillDemo('groupe_tech')" class="demo-btn">
+            <span class="demo-btn-role">Groupe Technique</span>
+            <span class="demo-btn-user">groupe_tech</span>
+          </button>
+        </div>
+      </details>
+    </div>
+
+    <div style="font-size: 12px; color: var(--ink-muted);">
+      91 Bd Ho Chi Minh, Ryad El Hammar · Tlemcen
+    </div>
   </div>
 
-  <details class="demo-switcher">
-    <summary class="demo-toggle">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-        <circle cx="9" cy="7" r="4"/>
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-      </svg>
-      <span>Accès rapide par service</span>
-    </summary>
-    <div class="demo-grid">
-      <button type="button" onclick="fillDemo('station_nord')" class="demo-btn">
-        <span class="demo-btn-role">Station Nord (Chetouane)</span>
-        <span class="demo-btn-user">station_nord</span>
-      </button>
-      <button type="button" onclick="fillDemo('station_sud')" class="demo-btn">
-        <span class="demo-btn-role">Station Sud (Mansourah)</span>
-        <span class="demo-btn-user">station_sud</span>
-      </button>
-      <button type="button" onclick="fillDemo('station_centre')" class="demo-btn">
-        <span class="demo-btn-role">Station Centre (Tlemcen)</span>
-        <span class="demo-btn-user">station_centre</span>
-      </button>
-      <button type="button" onclick="fillDemo('commerce_mounia')" class="demo-btn">
-        <span class="demo-btn-role">Département Commerce</span>
-        <span class="demo-btn-user">commerce_mounia</span>
-      </button>
-      <button type="button" onclick="fillDemo('technique')" class="demo-btn">
-        <span class="demo-btn-role">Département Technique</span>
-        <span class="demo-btn-user">technique</span>
-      </button>
-      <button type="button" onclick="fillDemo('groupe_tech')" class="demo-btn">
-        <span class="demo-btn-role">Groupe Technique</span>
-        <span class="demo-btn-user">groupe_tech</span>
-      </button>
+  <aside class="auth-right" aria-label="Présentation du réseau Naftal Tlemcen">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+      <div class="auth-navy-logo-pill">
+        <img src="{% static 'maintenance/naftal-logo.png' %}" alt="Naftal" style="height: 32px; width: auto; display: block;">
+      </div>
+      <span class="mono" style="font-size: 12px; color: #f2b418;">Wilaya de Tlemcen</span>
     </div>
-  </details>
-</div>
+
+    <div>
+      <p class="auth-quote">
+        Suivi de maintenance structuré des stations-service
+      </p>
+      <p style="margin: 16px 0 0; font-size: 14px; color: #cbd5e1; max-width: 44ch; line-height: 1.6;">
+        De la déclaration en station jusqu'au rapport d'intervention A4 archivé, chaque panne suit un circuit traçable entre Commerce, Technique et équipes terrain.
+      </p>
+    </div>
+
+    <div class="auth-showcase">
+      <div class="auth-showcase-head">
+        <span>Réseau rattaché — District Tlemcen</span>
+        <span class="mono">3 stations</span>
+      </div>
+      <div class="auth-station-row">
+        <div>
+          <div class="auth-station-name">Station Nord</div>
+          <div class="auth-station-loc">Zone Industrielle Chetouane — Tlemcen</div>
+        </div>
+        <span class="auth-station-code">ST-01</span>
+      </div>
+      <div class="auth-station-row">
+        <div>
+          <div class="auth-station-name">Station Sud</div>
+          <div class="auth-station-loc">Route de Mansourah — Tlemcen</div>
+        </div>
+        <span class="auth-station-code">ST-02</span>
+      </div>
+      <div class="auth-station-row">
+        <div>
+          <div class="auth-station-name">Station Centre</div>
+          <div class="auth-station-loc">Boulevard de l'Indépendance — Tlemcen</div>
+        </div>
+        <span class="auth-station-code">ST-03</span>
+      </div>
+    </div>
+
+    <div class="auth-footer-meta">
+      <span>Station &rarr; Commerce &rarr; Technique &rarr; Groupe &rarr; Archive A4</span>
+      <span class="mono">Export PDF intégré</span>
+    </div>
+  </aside>
+</section>
 
 <script>
   function fillDemo(username) {

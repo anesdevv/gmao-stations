@@ -7,7 +7,20 @@
 <div class="page-head">
   <div>
     <h1 class="page-title">Groupe Technique</h1>
-    <p class="page-subtitle">Ordres de mission assignés et rédaction des rapports d'intervention</p>
+    <p class="page-subtitle">Ordres de mission assignés et rédaction des rapports terrain</p>
+  </div>
+</div>
+
+<div class="stats-strip stats-strip-2">
+  <div class="stat-tile">
+    <p class="stat-label">Missions assignées</p>
+    <p class="stat-value">{{ assigned_tickets|length }}</p>
+    <p class="stat-note">Interventions à clôturer</p>
+  </div>
+  <div class="stat-tile">
+    <p class="stat-label">Priorité urgente</p>
+    <p class="stat-value">{{ urgent_count }}</p>
+    <p class="stat-note">Traitement prioritaire</p>
   </div>
 </div>
 
@@ -24,13 +37,13 @@
         </div>
       </div>
 
-      <h2 class="surface-title" style="margin-top: 12px;">{{ ticket.station.name }}</h2>
+      <h2 class="surface-title" style="margin-top: 14px;">{{ ticket.station.name }}</h2>
       <p class="surface-desc">{{ ticket.station.code }} · {{ ticket.station.location }}</p>
 
       <dl class="dl-list" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline);">
         <div class="dl-item">
           <dt>Équipement</dt>
-          <dd style="font-weight: 500;">{{ ticket.equipment }}</dd>
+          <dd style="font-weight: 600;">{{ ticket.equipment }}</dd>
         </div>
         <div class="dl-item">
           <dt>Description de la panne</dt>
@@ -49,7 +62,7 @@
 
     <div style="padding-top: 16px; border-top: 1px solid var(--hairline);">
       <a href="{% url 'maintenance:groupe_submit_report' ticket.id %}" class="btn btn-primary btn-block">
-        Rédiger le rapport d'intervention
+        Rédiger le rapport d'intervention &rarr;
       </a>
     </div>
   </article>
@@ -57,7 +70,7 @@
 </div>
 {% else %}
 <div class="surface empty-state">
-  Aucune intervention technique assignée pour le moment.
+  Aucune intervention technique assignée pour le moment
 </div>
 {% endif %}
 {% endblock %}

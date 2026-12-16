@@ -1,7 +1,7 @@
 {% extends "maintenance/base.html" %}
-{% load gmao_tags %}
+{% load gmao_tags static %}
 
-{% block title %}Rapport d'Intervention {{ ticket.reference }} — GMAO Stations{% endblock %}
+{% block title %}Rapport d'Intervention {{ ticket.reference }} — NAFTAL GMAO{% endblock %}
 
 {% block content %}
 <div class="report-toolbar no-print">
@@ -15,9 +15,12 @@
 
 <article class="print-sheet">
   <header class="report-header">
-    <div>
-      <p class="report-org">GMAO Stations — Wilaya de Tlemcen · Maintenance Technique</p>
-      <h1 class="report-title">Rapport d'Intervention</h1>
+    <div class="report-brand">
+      <img src="{% static 'maintenance/naftal-logo.png' %}" alt="Naftal" class="brand-logo-report">
+      <div>
+        <p class="report-org">Maintenance Stations · Wilaya de Tlemcen</p>
+        <h1 class="report-title">Rapport d'Intervention</h1>
+      </div>
     </div>
     <div>
       <p class="report-ref">{{ ticket.reference }}</p>

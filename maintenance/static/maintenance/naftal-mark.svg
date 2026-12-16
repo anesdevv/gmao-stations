@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Emblème Naftal Tlemcen">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#F2B705"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#002866" stroke-opacity="0.14" stroke-width="2"/>
+  <!-- Naftal pylon emblem in centered vector geometry -->
+  <rect x="11" y="28" width="6" height="6" rx="1" fill="#002866"/>
+  <path d="M22.5 18h6.2L20.8 46h-6.2z" fill="#002866"/>
+  <path d="M30.2 18h6.8c5.2 0 8.2 3.1 7.4 8-.7 4.4-4 7.2-8.8 7.2H27.2L30.2 18z" fill="#002866"/>
+  <rect x="44.5" y="18" width="9.5" height="3" rx="1" fill="#002866"/>
+  <rect x="43.5" y="22.8" width="10.5" height="3" rx="1" fill="#002866"/>
+  <rect x="42.5" y="27.6" width="10.5" height="3" rx="1" fill="#002866"/>
+  <rect x="40.5" y="32.4" width="10.5" height="3" rx="1" fill="#002866"/>
+</svg>

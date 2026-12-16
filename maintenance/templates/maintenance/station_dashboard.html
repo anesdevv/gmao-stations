@@ -9,83 +9,133 @@
     <h1 class="page-title">{{ station.name }}</h1>
     <p class="page-subtitle">
       <span class="mono">{{ station.code }}</span>
-      <span class="meta-dot">·</span>
+      <span style="margin: 0 6px;">·</span>
       <span>{{ station.location }}</span>
     </p>
   </div>
 
-  {% if all_stations %}
-  <form method="get" action="{% url 'maintenance:station_dashboard' %}" class="station-switch">
-    <label for="station_switch">Station active</label>
-    <select id="station_switch" name="station" onchange="this.form.submit()" class="gmao-select">
-      {% for st in all_stations %}
-      <option value="{{ st.id }}" {% if st.id == station.id %}selected{% endif %}>
-        {{ st.name }} ({{ st.code }})
-      </option>
-      {% endfor %}
-    </select>
-  </form>
-  {% endif %}
+  <div class="head-actions">
+    {% if all_stations %}
+    <form method="get" action="{% url 'maintenance:station_dashboard' %}" class="station-switch">
+      {% if active_tab == 'declarer' %}
+      <input type="hidden" name="tab" value="declarer">
+      {% endif %}
+      <label for="station_switch">Station</label>
+      <select id="station_switch" name="station" onchange="this.form.submit()" class="gmao-select">
+        {% for st in all_stations %}
+        <option value="{{ st.id }}" {% if st.id == station.id %}selected{% endif %}>
+          {{ st.name }} ({{ st.code }})
+        </option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+
+    {% if active_tab == 'declarer' %}
+    <a href="{% url 'maintenance:station_dashboard' %}{% if all_stations %}?station={{ station.id }}{% endif %}" class="btn btn-secondary">
+      &larr; Retour au carnet
+    </a>
+    {% else %}
+    <a href="{% url 'maintenance:station_dashboard' %}?tab=declarer{% if all_stations %}&station={{ station.id }}{% endif %}" class="btn btn-primary">
+      + Signaler une panne
+    </a>
+    {% endif %}
+  </div>
 </div>
 
-<div class="split-station">
-  <section class="surface surface-pad">
-    <h2 class="surface-title">Déclarer une panne</h2>
-    <p class="surface-desc" style="margin-bottom: 20px;">
-      Chaque signalement génère un ticket suivi jusqu'à l'archivage.
-    </p>
+<nav class="section-tabs" aria-label="Sections station">
+  <a href="{% url 'maintenance:station_dashboard' %}{% if all_stations %}?station={{ station.id }}{% endif %}" class="section-tab {% if active_tab != 'declarer' %}is-active{% endif %}">
+    <span>Carnet des pannes</span>
+    <span class="tab-count">{{ tickets|length }}</span>
+  </a>
+  <a href="{% url 'maintenance:station_dashboard' %}?tab=declarer{% if all_stations %}&station={{ station.id }}{% endif %}" class="section-tab {% if active_tab == 'declarer' %}is-active{% endif %}">
+    <span>Signaler une panne</span>
+  </a>
+</nav>
 
-    <form method="post" action="{% url 'maintenance:station_dashboard' %}" class="form-stack">
-      {% csrf_token %}
-      {% if all_stations %}
-      <input type="hidden" name="station_id" value="{{ station.id }}">
-      {% endif %}
+{% if active_tab == 'declarer' %}
+  <div class="narrow-sheet">
+    <section class="surface surface-pad">
+      <h2 class="surface-title">Signaler une panne</h2>
+      <p class="surface-desc" style="margin-bottom: 20px;">
+        Chaque signalement crée un ticket suivi jusqu'à l'archivage A4
+      </p>
 
-      {% if form.non_field_errors %}
-      <div class="alert alert-error">{{ form.non_field_errors }}</div>
-      {% endif %}
-
-      <div>
-        <label for="{{ form.equipment.id_for_label }}" class="field-label">
-          {{ form.equipment.label }}
-        </label>
-        {{ form.equipment }}
-        {% if form.equipment.errors %}
-        <p class="field-error">{{ form.equipment.errors|striptags }}</p>
+      <form method="post" action="{% url 'maintenance:station_dashboard' %}" class="form-stack">
+        {% csrf_token %}
+        {% if all_stations %}
+        <input type="hidden" name="station_id" value="{{ station.id }}">
         {% endif %}
-      </div>
 
-      <div>
-        <label for="{{ form.urgency.id_for_label }}" class="field-label">
-          {{ form.urgency.label }}
-        </label>
-        {{ form.urgency }}
-        {% if form.urgency.errors %}
-        <p class="field-error">{{ form.urgency.errors|striptags }}</p>
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
         {% endif %}
-      </div>
 
-      <div>
-        <label for="{{ form.description.id_for_label }}" class="field-label">
-          {{ form.description.label }}
-        </label>
-        {{ form.description }}
-        {% if form.description.errors %}
-        <p class="field-error">{{ form.description.errors|striptags }}</p>
-        {% endif %}
-      </div>
+        <div>
+          <label for="{{ form.equipment.id_for_label }}" class="field-label">
+            {{ form.equipment.label }}
+          </label>
+          {{ form.equipment }}
+          {% if form.equipment.errors %}
+          <p class="field-error">{{ form.equipment.errors|striptags }}</p>
+          {% endif %}
+        </div>
 
-      <button type="submit" class="btn btn-primary btn-block">
-        Enregistrer la panne
-      </button>
-    </form>
-  </section>
+        <div>
+          <label for="{{ form.urgency.id_for_label }}" class="field-label">
+            {{ form.urgency.label }}
+          </label>
+          {{ form.urgency }}
+          {% if form.urgency.errors %}
+          <p class="field-error">{{ form.urgency.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.description.id_for_label }}" class="field-label">
+            {{ form.description.label }}
+          </label>
+          {{ form.description }}
+          {% if form.description.errors %}
+          <p class="field-error">{{ form.description.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'maintenance:station_dashboard' %}{% if all_stations %}?station={{ station.id }}{% endif %}" class="btn btn-secondary">
+            Annuler
+          </a>
+          <button type="submit" class="btn btn-primary">
+            Enregistrer la panne &rarr;
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+{% else %}
+  <div class="stats-strip stats-strip-3">
+    <div class="stat-tile">
+      <p class="stat-label">Pannes ouvertes</p>
+      <p class="stat-value">{{ open_count }}</p>
+      <p class="stat-note">En cours de traitement</p>
+    </div>
+    <div class="stat-tile">
+      <p class="stat-label">Rapports archivés</p>
+      <p class="stat-value">{{ archived_count }}</p>
+      <p class="stat-note">Disponibles en PDF A4</p>
+    </div>
+    <div class="stat-tile">
+      <p class="stat-label">Total carnet</p>
+      <p class="stat-value">{{ tickets|length }}</p>
+      <p class="stat-note">{{ station.code }} · Wilaya 13</p>
+    </div>
+  </div>
 
   <section class="surface">
     <div class="surface-head">
       <div>
-        <h2 class="surface-title">Tickets de la station</h2>
-        <p class="surface-desc">Suivi en temps réel des pannes déclarées</p>
+        <h2 class="surface-title">Carnet de la station</h2>
+        <p class="surface-desc">Progression en temps réel sur les 5 étapes du circuit</p>
       </div>
       <span class="surface-count">{{ tickets|length }}</span>
     </div>
@@ -98,29 +148,31 @@
             <th>Réf.</th>
             <th>Équipement</th>
             <th>Urgence</th>
-            <th>Déclarée le</th>
-            <th>Statut</th>
+            <th>Statut &amp; Cycle</th>
             <th class="col-right">Rapport</th>
           </tr>
         </thead>
         <tbody>
           {% for ticket in tickets %}
           <tr>
-            <td class="mono" style="font-weight: 600; white-space: nowrap;">
+            <td class="mono" data-label="Réf." style="font-weight: 600; white-space: nowrap;">
               {{ ticket.reference }}
+              <div style="font-size: 12px; color: var(--ink-muted); font-weight: 400; margin-top: 2px;">
+                {{ ticket.created_at|date:"d/m/Y H:i" }}
+              </div>
             </td>
-            <td>
+            <td class="cell-block-mobile" data-label="Équipement">
               <p class="cell-title">{{ ticket.equipment }}</p>
               <p class="cell-sub clamp-2">{{ ticket.description }}</p>
             </td>
-            <td style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
-            <td class="mono" style="font-size: 12px; color: var(--ink-secondary); white-space: nowrap;">
-              {{ ticket.created_at|date:"d/m/Y H:i" }}
+            <td data-label="Urgence" style="white-space: nowrap;">{% urgency_badge ticket.urgency %}</td>
+            <td data-label="Statut & Cycle" style="white-space: nowrap;">
+              {% status_badge ticket.status %}
+              <div>{% ticket_progress ticket.status %}</div>
             </td>
-            <td style="white-space: nowrap;">{% status_badge ticket.status %}</td>
-            <td class="col-right" style="white-space: nowrap;">
+            <td class="col-right" data-label="Rapport" style="white-space: nowrap;">
               {% if ticket.status == 'ARCHIVEE' %}
-              <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-secondary btn-sm">
+              <a href="{% url 'maintenance:report_detail' ticket.id %}" class="btn btn-olive btn-sm">
                 Voir / PDF
               </a>
               {% else %}
@@ -134,9 +186,14 @@
     </div>
     {% else %}
     <div class="empty-state">
-      Aucune panne déclarée pour cette station.
+      Aucune panne déclarée pour cette station
+      <div style="margin-top: 14px;">
+        <a href="{% url 'maintenance:station_dashboard' %}?tab=declarer{% if all_stations %}&station={{ station.id }}{% endif %}" class="btn btn-primary btn-sm">
+          + Signaler une première panne
+        </a>
+      </div>
     </div>
     {% endif %}
   </section>
-</div>
+{% endif %}
 {% endblock %}

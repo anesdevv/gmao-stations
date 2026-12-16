@@ -6,6 +6,7 @@ __pycache__/
 db.sqlite3
 staticfiles/
 .gemini/
+ui-examples*/
 .DS_Store
 Thumbs.db
 .env

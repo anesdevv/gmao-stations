@@ -3,80 +3,286 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}GMAO Stations — Wilaya de Tlemcen{% endblock %}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23b45309'/%3E%3C/svg%3E">
+  <title>{% block title %}NAFTAL GMAO — District Tlemcen{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'maintenance/naftal-mark.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'maintenance/app.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="topbar-inner">
-      <a href="{% url 'maintenance:home' %}" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-        </span>
-        <span>
-          <span class="brand-title" style="display:block;">GMAO Stations</span>
-          <span class="brand-subtitle" style="display:block;">Wilaya de Tlemcen</span>
-        </span>
+  {% if user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="app-sidebar no-print" aria-label="Navigation principale">
+      <a href="{% url 'maintenance:home' %}" class="sidebar-brand-header">
+        <img src="{% static 'maintenance/naftal-logo.png' %}" alt="Naftal" class="brand-logo-wide">
       </a>
 
-      {% if user.is_authenticated %}
-      <div class="topbar-user">
-        <div class="user-identity">
-          <span class="user-name mono">{{ user.username }}</span>
-          <span class="user-sep" aria-hidden="true">/</span>
-          <span class="user-role">{{ user.get_role_display|default:"Gestionnaire" }}</span>
-          {% if user.station %}
-          <span class="user-sep" aria-hidden="true">·</span>
-          <span class="user-role">{{ user.station.name }}</span>
-          {% endif %}
+      <div class="sidebar-scroll">
+        <div>
+          <div class="sidebar-section-label">{% if user.is_admin_user %}Administration{% else %}Sections{% endif %}</div>
+          <nav class="sidebar-nav">
+            {% if user.is_admin_user %}
+              <a href="{% url 'maintenance:admin_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab|default:'apercu' == 'apercu' %}is-active{% endif %}">
+                <span class="side-link-left">Vue d'ensemble</span>
+              </a>
+              <a href="{% url 'maintenance:admin_dashboard' %}?tab=utilisateurs" class="side-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'utilisateurs' %}is-active{% endif %}">
+                <span class="side-link-left">Utilisateurs</span>
+              </a>
+              <a href="{% url 'maintenance:admin_dashboard' %}?tab=stations" class="side-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'stations' %}is-active{% endif %}">
+                <span class="side-link-left">Stations</span>
+              </a>
+              <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="side-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'tickets' %}is-active{% endif %}">
+                <span class="side-link-left">Tickets &amp; Rapports</span>
+              </a>
+            {% elif user.role == 'STATION' %}
+              <a href="{% url 'maintenance:station_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'station_dashboard' and active_tab|default:'carnet' != 'declarer' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  </span>
+                  <span>Carnet des pannes</span>
+                </span>
+              </a>
+              <a href="{% url 'maintenance:station_dashboard' %}?tab=declarer" class="side-link {% if request.resolver_match.url_name == 'station_dashboard' and active_tab == 'declarer' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                  </span>
+                  <span>Signaler une panne</span>
+                </span>
+              </a>
+            {% elif user.role == 'COMMERCE' %}
+              <a href="{% url 'maintenance:commerce_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'commerce_dashboard' and active_tab|default:'valider' != 'archiver' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  </span>
+                  <span>Pannes à valider</span>
+                </span>
+                {% if declared_tickets is not None %}
+                <span class="side-pill">{{ declared_tickets|length }}</span>
+                {% endif %}
+              </a>
+              <a href="{% url 'maintenance:commerce_dashboard' %}?tab=archiver" class="side-link {% if request.resolver_match.url_name == 'commerce_dashboard' and active_tab == 'archiver' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                  </span>
+                  <span>Rapports à archiver</span>
+                </span>
+                {% if submitted_reports is not None %}
+                <span class="side-pill">{{ submitted_reports|length }}</span>
+                {% endif %}
+              </a>
+            {% elif user.role == 'TECHNIQUE' %}
+              <a href="{% url 'maintenance:technique_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'technique_dashboard' and active_tab|default:'affecter' != 'archives' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </span>
+                  <span>Pannes à affecter</span>
+                </span>
+                {% if pending_tickets is not None %}
+                <span class="side-pill">{{ pending_tickets|length }}</span>
+                {% endif %}
+              </a>
+              <a href="{% url 'maintenance:technique_dashboard' %}?tab=archives" class="side-link {% if request.resolver_match.url_name == 'technique_dashboard' and active_tab == 'archives' %}is-active{% endif %}">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </span>
+                  <span>Registre des archives</span>
+                </span>
+                {% if archived_tickets is not None %}
+                <span class="side-pill">{{ archived_tickets|length }}</span>
+                {% endif %}
+              </a>
+            {% elif user.role == 'GROUPE_TECHNIQUE' %}
+              <a href="{% url 'maintenance:groupe_dashboard' %}" class="side-link is-active">
+                <span class="side-link-left">
+                  <span class="side-icon-box" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  </span>
+                  <span>Interventions terrain</span>
+                </span>
+              </a>
+            {% endif %}
+          </nav>
+        </div>
+
+        {% if user.is_admin_user %}
+        <div>
+          <div class="sidebar-section-label">Supervision services</div>
+          <nav class="sidebar-nav">
+            <a href="{% url 'maintenance:station_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'station_dashboard' %}is-active{% endif %}">
+              <span class="side-link-left">Stations</span>
+            </a>
+            <a href="{% url 'maintenance:commerce_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'commerce_dashboard' %}is-active{% endif %}">
+              <span class="side-link-left">Commerce</span>
+            </a>
+            <a href="{% url 'maintenance:technique_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'technique_dashboard' %}is-active{% endif %}">
+              <span class="side-link-left">Technique</span>
+            </a>
+            <a href="{% url 'maintenance:groupe_dashboard' %}" class="side-link {% if request.resolver_match.url_name == 'groupe_dashboard' %}is-active{% endif %}">
+              <span class="side-link-left">Groupe Technique</span>
+            </a>
+          </nav>
+        </div>
+        {% else %}
+        <div>
+          <div class="sidebar-section-label">Réseau · Tlemcen</div>
+          <div class="side-station-list">
+            <div class="side-station-item">
+              <div class="side-station-title">ST-01 · Station Nord</div>
+              <div class="side-station-meta">Chetouane — Tlemcen</div>
+            </div>
+            <div class="side-station-item">
+              <div class="side-station-title">ST-02 · Station Sud</div>
+              <div class="side-station-meta">Mansourah — Tlemcen</div>
+            </div>
+            <div class="side-station-item">
+              <div class="side-station-title">ST-03 · Station Centre</div>
+              <div class="side-station-meta">Bd Indépendance — Tlemcen</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</div>
+          <div style="min-width:0;">
+            <div class="mono" style="font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ user.username }}</div>
+            <div style="font-size:12px; color:var(--ink-muted);">{{ user.get_role_display|default:"Gestionnaire" }}</div>
+          </div>
         </div>
         <form method="post" action="{% url 'maintenance:logout' %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-secondary btn-sm">Déconnexion</button>
+          <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Déconnexion</button>
         </form>
       </div>
-      {% endif %}
+    </aside>
+
+    <div class="app-body">
+      <header class="workspace-topbar no-print">
+        <div class="topbar-main-row">
+          <div class="topbar-crumb">
+            <span>Naftal Tlemcen</span>
+            <span aria-hidden="true">/</span>
+            <strong>{{ user.get_role_display|default:"Gestionnaire" }}{% if user.station %} · {{ user.station.name }}{% endif %}</strong>
+          </div>
+
+          <a href="{% url 'maintenance:home' %}" class="mobile-brand">
+            <img src="{% static 'maintenance/naftal-logo.png' %}" alt="Naftal" class="brand-logo-mobile">
+            <span class="mobile-brand-text">
+              <span class="brand-sub" style="font-weight: 500; color: var(--terra);">{{ user.get_role_display|default:"Gestionnaire" }}{% if user.station %} · {{ user.station.code }}{% endif %}</span>
+            </span>
+          </a>
+
+          <details class="mobile-menu" id="mobileMenu">
+            <summary class="mobile-dots-btn" aria-label="Ouvrir le menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6"/>
+                <line x1="4" y1="12" x2="20" y2="12"/>
+                <line x1="4" y1="18" x2="20" y2="18"/>
+              </svg>
+            </summary>
+
+            <div class="mobile-menu-panel">
+              <div class="mobile-menu-user">
+                <div class="user-avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</div>
+                <div style="min-width: 0;">
+                  <div class="mono" style="font-size: 13px; font-weight: 600; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ user.username }}</div>
+                  <div style="font-size: 12px; color: var(--ink-muted);">{{ user.get_role_display|default:"Gestionnaire" }}{% if user.station %} · {{ user.station.name }}{% endif %}</div>
+                </div>
+              </div>
+
+              <div class="mobile-menu-links">
+                {% if user.is_admin_user %}
+                  <a href="{% url 'maintenance:admin_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab|default:'apercu' == 'apercu' %}is-active{% endif %}">Vue d'ensemble</a>
+                  <a href="{% url 'maintenance:admin_dashboard' %}?tab=utilisateurs" class="mobile-menu-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'utilisateurs' %}is-active{% endif %}">Utilisateurs</a>
+                  <a href="{% url 'maintenance:admin_dashboard' %}?tab=stations" class="mobile-menu-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'stations' %}is-active{% endif %}">Stations</a>
+                  <a href="{% url 'maintenance:admin_dashboard' %}?tab=tickets" class="mobile-menu-link {% if request.resolver_match.url_name == 'admin_dashboard' and active_tab == 'tickets' %}is-active{% endif %}">Tickets &amp; Rapports</a>
+                  <div class="mobile-menu-divider"></div>
+                  <a href="{% url 'maintenance:station_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'station_dashboard' %}is-active{% endif %}">Vue Stations</a>
+                  <a href="{% url 'maintenance:commerce_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'commerce_dashboard' %}is-active{% endif %}">Vue Commerce</a>
+                  <a href="{% url 'maintenance:technique_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'technique_dashboard' %}is-active{% endif %}">Vue Technique</a>
+                  <a href="{% url 'maintenance:groupe_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'groupe_dashboard' %}is-active{% endif %}">Vue Groupe Technique</a>
+                {% elif user.role == 'STATION' %}
+                  <a href="{% url 'maintenance:station_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'station_dashboard' and active_tab|default:'carnet' != 'declarer' %}is-active{% endif %}">Carnet des pannes</a>
+                  <a href="{% url 'maintenance:station_dashboard' %}?tab=declarer" class="mobile-menu-link {% if request.resolver_match.url_name == 'station_dashboard' and active_tab == 'declarer' %}is-active{% endif %}">Signaler une panne</a>
+                {% elif user.role == 'COMMERCE' %}
+                  <a href="{% url 'maintenance:commerce_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'commerce_dashboard' and active_tab|default:'valider' != 'archiver' %}is-active{% endif %}">
+                    <span>Pannes à valider</span>
+                    {% if declared_tickets is not None %}<span class="mono">{{ declared_tickets|length }}</span>{% endif %}
+                  </a>
+                  <a href="{% url 'maintenance:commerce_dashboard' %}?tab=archiver" class="mobile-menu-link {% if request.resolver_match.url_name == 'commerce_dashboard' and active_tab == 'archiver' %}is-active{% endif %}">
+                    <span>Rapports à archiver</span>
+                    {% if submitted_reports is not None %}<span class="mono">{{ submitted_reports|length }}</span>{% endif %}
+                  </a>
+                {% elif user.role == 'TECHNIQUE' %}
+                  <a href="{% url 'maintenance:technique_dashboard' %}" class="mobile-menu-link {% if request.resolver_match.url_name == 'technique_dashboard' and active_tab|default:'affecter' != 'archives' %}is-active{% endif %}">
+                    <span>Pannes à affecter</span>
+                    {% if pending_tickets is not None %}<span class="mono">{{ pending_tickets|length }}</span>{% endif %}
+                  </a>
+                  <a href="{% url 'maintenance:technique_dashboard' %}?tab=archives" class="mobile-menu-link {% if request.resolver_match.url_name == 'technique_dashboard' and active_tab == 'archives' %}is-active{% endif %}">
+                    <span>Registre des archives</span>
+                    {% if archived_tickets is not None %}<span class="mono">{{ archived_tickets|length }}</span>{% endif %}
+                  </a>
+                {% elif user.role == 'GROUPE_TECHNIQUE' %}
+                  <a href="{% url 'maintenance:groupe_dashboard' %}" class="mobile-menu-link is-active">Interventions terrain</a>
+                {% endif %}
+              </div>
+
+              <div class="mobile-menu-foot">
+                <form method="post" action="{% url 'maintenance:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">Déconnexion</button>
+                </form>
+              </div>
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main class="page-main">
+        {% if messages %}
+        <div class="flash-list no-print" role="status">
+          {% for message in messages %}
+          <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% else %}alert-info{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
     </div>
-
-    {% if user.is_authenticated and user.is_admin_user %}
-    <nav class="subnav" aria-label="Espaces opérationnels">
-      <div class="subnav-inner">
-        <a href="{% url 'maintenance:admin_dashboard' %}" class="subnav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}is-active{% endif %}">
-          Gestion
-        </a>
-        <a href="{% url 'maintenance:station_dashboard' %}" class="subnav-link {% if request.resolver_match.url_name == 'station_dashboard' %}is-active{% endif %}">
-          Stations
-        </a>
-        <a href="{% url 'maintenance:commerce_dashboard' %}" class="subnav-link {% if request.resolver_match.url_name == 'commerce_dashboard' %}is-active{% endif %}">
-          Commerce
-        </a>
-        <a href="{% url 'maintenance:technique_dashboard' %}" class="subnav-link {% if request.resolver_match.url_name == 'technique_dashboard' %}is-active{% endif %}">
-          Technique
-        </a>
-        <a href="{% url 'maintenance:groupe_dashboard' %}" class="subnav-link {% if request.resolver_match.url_name == 'groupe_dashboard' %}is-active{% endif %}">
-          Groupe Technique
-        </a>
-      </div>
-    </nav>
-    {% endif %}
-  </header>
-
-  <main class="page-main">
-    {% if messages %}
-    <div class="flash-list no-print" role="status">
-      {% for message in messages %}
-      <div class="alert {% if 'error' in message.tags %}alert-error{% elif 'success' in message.tags %}alert-success{% elif 'warning' in message.tags %}alert-warning{% else %}alert-info{% endif %}">
-        {{ message }}
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    {% block content %}{% endblock %}
+  </div>
+  {% else %}
+  <main>
+    {% block auth_content %}{% endblock %}
   </main>
+  {% endif %}
+  <script>
+    (function () {
+      var menu = document.getElementById('mobileMenu');
+      if (!menu) return;
+      document.addEventListener('click', function (e) {
+        if (menu.open && !menu.contains(e.target)) {
+          menu.open = false;
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menu.open) {
+          menu.open = false;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
