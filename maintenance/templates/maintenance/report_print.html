@@ -4,141 +4,110 @@
 {% block title %}Rapport d'Intervention {{ ticket.reference }} — GMAO Stations{% endblock %}
 
 {% block content %}
-<div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
-  <a
-    href="{% url back_url_name %}"
-    class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-  >
+<div class="report-toolbar no-print">
+  <a href="{% url back_url_name %}" class="btn btn-secondary">
     &larr; Retour au tableau de bord
   </a>
-  <button
-    type="button"
-    onclick="window.print()"
-    class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
-  >
+  <button type="button" onclick="window.print()" class="btn btn-primary">
     Imprimer / Enregistrer en PDF
   </button>
 </div>
 
-<article class="print-sheet mx-auto max-w-[210mm] rounded-xl border border-slate-300 bg-white p-8 shadow-sm">
-  <header class="border-b-2 border-slate-900 pb-4">
-    <div class="flex items-start justify-between gap-4">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-slate-500">
-          GMAO Stations — Maintenance Technique
-        </p>
-        <h1 class="mt-1 text-2xl font-bold uppercase tracking-tight text-slate-900">
-          Rapport d'Intervention
-        </h1>
+<article class="print-sheet">
+  <header class="report-header">
+    <div>
+      <p class="report-org">GMAO Stations — Wilaya de Tlemcen · Maintenance Technique</p>
+      <h1 class="report-title">Rapport d'Intervention</h1>
+    </div>
+    <div>
+      <p class="report-ref">{{ ticket.reference }}</p>
+      <div class="no-print" style="margin-top: 6px; text-align: right;">
+        {% status_badge ticket.status %}
       </div>
-      <div class="text-right">
-        <p class="font-mono text-xl font-bold text-slate-900">{{ ticket.reference }}</p>
-        <div class="mt-1 no-print">{% status_badge ticket.status %}</div>
-        <p class="hidden text-xs font-semibold uppercase text-slate-700 print:block">
-          Statut : {{ ticket.get_status_display }}
-        </p>
-      </div>
+      <p class="print-only" style="margin: 4px 0 0; font-size: 12px; font-weight: 600; text-align: right;">
+        Statut : {{ ticket.get_status_display }}
+      </p>
     </div>
   </header>
 
-  <section class="mt-5 grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-slate-50/60 p-4 text-sm">
-    <div>
-      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Station</p>
-      <p class="mt-0.5 font-semibold text-slate-900">{{ ticket.station.name }} ({{ ticket.station.code }})</p>
-      <p class="text-xs text-slate-600">{{ ticket.station.location }}</p>
+  <section class="report-meta-grid">
+    <div class="dl-item">
+      <dt style="font-size: 12px; color: var(--ink-muted);">Station</dt>
+      <dd style="margin: 2px 0 0; font-weight: 600;">{{ ticket.station.name }} ({{ ticket.station.code }})</dd>
+      <dd style="margin: 2px 0 0; font-size: 12px; color: var(--ink-secondary);">{{ ticket.station.location }}</dd>
     </div>
-    <div>
-      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Équipement concerné</p>
-      <p class="mt-0.5 font-semibold text-slate-900">{{ ticket.equipment }}</p>
-      <p class="text-xs text-slate-600">Urgence : {{ ticket.get_urgency_display }}</p>
+    <div class="dl-item">
+      <dt style="font-size: 12px; color: var(--ink-muted);">Équipement concerné</dt>
+      <dd style="margin: 2px 0 0; font-weight: 600;">{{ ticket.equipment }}</dd>
+      <dd style="margin: 2px 0 0; font-size: 12px; color: var(--ink-secondary);">Urgence : {{ ticket.get_urgency_display }}</dd>
     </div>
-    <div>
-      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Chef de station</p>
-      <p class="mt-0.5 font-medium text-slate-900">{{ report.chef_station_name }}</p>
+    <div class="dl-item">
+      <dt style="font-size: 12px; color: var(--ink-muted);">Chef de station</dt>
+      <dd style="margin: 2px 0 0; font-weight: 500;">{{ report.chef_station_name }}</dd>
     </div>
-    <div>
-      <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Membres du Groupe Technique</p>
-      <p class="mt-0.5 font-medium text-slate-900">{{ report.technicians_names }}</p>
+    <div class="dl-item">
+      <dt style="font-size: 12px; color: var(--ink-muted);">Membres du Groupe Technique</dt>
+      <dd style="margin: 2px 0 0; font-weight: 500;">{{ report.technicians_names }}</dd>
     </div>
   </section>
 
-  <section class="mt-5">
-    <h2 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-      Chronologie de l'intervention
-    </h2>
-    <div class="mt-3 grid grid-cols-3 gap-3 text-xs">
-      <div class="rounded border border-slate-200 p-3">
-        <p class="font-semibold text-slate-500">Panne déclarée le</p>
-        <p class="mt-1 font-mono text-sm font-semibold text-slate-900">
-          {{ ticket.created_at|date:"d/m/Y H:i" }}
-        </p>
+  <section class="report-section">
+    <h2 class="report-section-title">Chronologie de l'intervention</h2>
+    <div class="report-timeline">
+      <div class="timeline-box">
+        <p class="timeline-label">Panne déclarée le</p>
+        <p class="timeline-date">{{ ticket.created_at|date:"d/m/Y H:i" }}</p>
       </div>
-      <div class="rounded border border-slate-200 p-3">
-        <p class="font-semibold text-slate-500">Début d'intervention</p>
-        <p class="mt-1 font-mono text-sm font-semibold text-slate-900">
-          {{ report.started_at|date:"d/m/Y H:i" }}
-        </p>
+      <div class="timeline-box">
+        <p class="timeline-label">Début d'intervention</p>
+        <p class="timeline-date">{{ report.started_at|date:"d/m/Y H:i" }}</p>
       </div>
-      <div class="rounded border border-slate-200 p-3">
-        <p class="font-semibold text-slate-500">Fin d'intervention</p>
-        <p class="mt-1 font-mono text-sm font-semibold text-slate-900">
-          {{ report.ended_at|date:"d/m/Y H:i" }}
-        </p>
+      <div class="timeline-box">
+        <p class="timeline-label">Fin d'intervention</p>
+        <p class="timeline-date">{{ report.ended_at|date:"d/m/Y H:i" }}</p>
       </div>
     </div>
   </section>
 
-  <section class="mt-5 space-y-4 text-sm">
-    <div>
-      <h2 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-        Description de la panne
-      </h2>
-      <p class="mt-2 whitespace-pre-line text-slate-800">{{ ticket.description }}</p>
-    </div>
+  <section class="report-section">
+    <h2 class="report-section-title">Description de la panne</h2>
+    <p class="report-section-body">{{ ticket.description }}</p>
+  </section>
 
-    <div>
-      <h2 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-        Outillage prévu (Département Technique)
-      </h2>
-      <p class="mt-2 whitespace-pre-line text-slate-800">{{ report.planned_tools }}</p>
-    </div>
+  <section class="report-section">
+    <h2 class="report-section-title">Outillage prévu (Département Technique)</h2>
+    <p class="report-section-body">{{ report.planned_tools }}</p>
+  </section>
 
-    <div>
-      <h2 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-        Pièces de rechange et outils utilisés
-      </h2>
-      <p class="mt-2 whitespace-pre-line text-slate-800">{{ report.parts_and_tools_used }}</p>
-    </div>
+  <section class="report-section">
+    <h2 class="report-section-title">Pièces de rechange et outils utilisés</h2>
+    <p class="report-section-body">{{ report.parts_and_tools_used }}</p>
+  </section>
 
-    <div>
-      <h2 class="border-b border-slate-200 pb-1 text-xs font-bold uppercase tracking-wider text-slate-600">
-        Résumé de la résolution / Observations
-      </h2>
-      <p class="mt-2 whitespace-pre-line text-slate-800">
-        {% if report.notes %}{{ report.notes }}{% else %}Aucune observation complémentaire.{% endif %}
+  <section class="report-section">
+    <h2 class="report-section-title">Résumé de la résolution et observations</h2>
+    <p class="report-section-body">
+      {% if report.notes %}{{ report.notes }}{% else %}Aucune observation complémentaire.{% endif %}
+    </p>
+  </section>
+
+  <footer class="report-signatures">
+    <div class="sig-box">
+      <p class="sig-role">Chef de station</p>
+      <p class="sig-name">{{ report.chef_station_name }}</p>
+      <p class="sig-line">Visa et signature</p>
+    </div>
+    <div class="sig-box">
+      <p class="sig-role">Groupe Technique</p>
+      <p class="sig-name">Soumis le {{ report.submitted_at|date:"d/m/Y H:i" }}</p>
+      <p class="sig-line">Visa et signature</p>
+    </div>
+    <div class="sig-box">
+      <p class="sig-role">Archivage Technique</p>
+      <p class="sig-name">
+        {% if ticket.archived_at %}Archivé le {{ ticket.archived_at|date:"d/m/Y H:i" }}{% else %}En attente d'archivage{% endif %}
       </p>
-    </div>
-  </section>
-
-  <footer class="mt-8 border-t border-slate-300 pt-5">
-    <div class="grid grid-cols-3 gap-4 text-center text-xs text-slate-600">
-      <div class="rounded border border-dashed border-slate-300 p-3">
-        <p class="font-semibold text-slate-800">Chef de station</p>
-        <p class="mt-1 text-slate-700">{{ report.chef_station_name }}</p>
-        <p class="mt-6 text-[11px] text-slate-400">Visa &amp; Signature</p>
-      </div>
-      <div class="rounded border border-dashed border-slate-300 p-3">
-        <p class="font-semibold text-slate-800">Groupe Technique</p>
-        <p class="mt-1 text-slate-700">Soumis le {{ report.submitted_at|date:"d/m/Y H:i" }}</p>
-        <p class="mt-6 text-[11px] text-slate-400">Visa &amp; Signature</p>
-      </div>
-      <div class="rounded border border-dashed border-slate-300 p-3">
-        <p class="font-semibold text-slate-800">Archivage Technique</p>
-        <p class="mt-1 text-slate-700">
-          {% if ticket.archived_at %}Archivé le {{ ticket.archived_at|date:"d/m/Y H:i" }}{% else %}En attente d'archivage{% endif %}
-        </p>
-        <p class="mt-6 text-[11px] text-slate-400">Validation Commerce / Technique</p>
-      </div>
+      <p class="sig-line">Validation Commerce / Technique</p>
     </div>
   </footer>
 </article>

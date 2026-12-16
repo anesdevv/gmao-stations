@@ -3,31 +3,27 @@
 {% block title %}Connexion — GMAO Stations{% endblock %}
 
 {% block content %}
-<div class="mx-auto mt-6 max-w-md space-y-6">
-  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-    <div class="mb-6">
-      <h1 class="text-xl font-bold text-slate-900">Connexion à l'espace GMAO</h1>
-      <p class="mt-1 text-sm text-slate-500">
-        Identifiez-vous pour accéder au tableau de bord de votre service.
-      </p>
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-head">
+      <h1 class="auth-title">Connexion</h1>
+      <p class="auth-subtitle">Portail de maintenance des stations — Wilaya de Tlemcen</p>
     </div>
 
     {% if error_message %}
-    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800">
+    <div class="alert alert-error" style="margin-bottom: 16px;">
       {{ error_message }}
     </div>
     {% endif %}
 
-    <form method="post" action="{% url 'maintenance:login' %}" class="space-y-4">
+    <form method="post" action="{% url 'maintenance:login' %}" class="form-stack">
       {% csrf_token %}
       {% if next %}
       <input type="hidden" name="next" value="{{ next }}">
       {% endif %}
 
       <div>
-        <label for="id_username" class="mb-1 block text-sm font-medium text-slate-700">
-          Nom d'utilisateur
-        </label>
+        <label for="id_username" class="field-label">Nom d'utilisateur</label>
         <input
           id="id_username"
           name="username"
@@ -35,15 +31,13 @@
           required
           autofocus
           autocomplete="username"
-          placeholder="Ex : station_nord"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          placeholder="station_nord"
+          class="gmao-input"
         >
       </div>
 
       <div>
-        <label for="id_password" class="mb-1 block text-sm font-medium text-slate-700">
-          Mot de passe
-        </label>
+        <label for="id_password" class="field-label">Mot de passe</label>
         <input
           id="id_password"
           name="password"
@@ -51,57 +45,51 @@
           required
           autocomplete="current-password"
           placeholder="••••••••"
-          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          class="gmao-input"
         >
       </div>
 
-      <button
-        type="submit"
-        class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
-      >
+      <button type="submit" class="btn btn-primary btn-block">
         Se connecter
       </button>
     </form>
   </div>
 
-  <details class="rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
-    <summary class="cursor-pointer select-none font-semibold text-slate-700 hover:text-slate-900">
-      Comptes de démonstration (mot de passe : <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">demo1234</code>)
+  <details class="demo-switcher">
+    <summary class="demo-toggle">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span>Accès rapide par service</span>
     </summary>
-    <div class="mt-3 border-t border-slate-100 pt-3">
-      <p class="mb-2 text-xs text-slate-500">
-        Cliquez sur un identifiant pour pré-remplir le formulaire de connexion :
-      </p>
-      <div class="grid grid-cols-1 gap-1.5 text-xs">
-        <button type="button" onclick="fillDemo('station_nord')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">station_nord</span>
-          <span class="text-slate-500">Station Nord</span>
-        </button>
-        <button type="button" onclick="fillDemo('station_sud')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">station_sud</span>
-          <span class="text-slate-500">Station Sud</span>
-        </button>
-        <button type="button" onclick="fillDemo('station_centre')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">station_centre</span>
-          <span class="text-slate-500">Station Centre</span>
-        </button>
-        <button type="button" onclick="fillDemo('commerce_mounia')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">commerce_mounia</span>
-          <span class="text-slate-500">Département Commerce</span>
-        </button>
-        <button type="button" onclick="fillDemo('technique')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">technique</span>
-          <span class="text-slate-500">Département Technique</span>
-        </button>
-        <button type="button" onclick="fillDemo('groupe_tech')" class="flex items-center justify-between rounded-md border border-slate-200 px-2.5 py-1.5 text-left hover:bg-slate-50">
-          <span class="font-mono font-semibold text-slate-800">groupe_tech</span>
-          <span class="text-slate-500">Groupe Technique</span>
-        </button>
-        <button type="button" onclick="fillDemo('admin')" class="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-left hover:bg-amber-100/70">
-          <span class="font-mono font-semibold text-amber-900">admin</span>
-          <span class="font-medium text-amber-800">Administrateur (Contrôle total)</span>
-        </button>
-      </div>
+    <div class="demo-grid">
+      <button type="button" onclick="fillDemo('station_nord')" class="demo-btn">
+        <span class="demo-btn-role">Station Nord (Chetouane)</span>
+        <span class="demo-btn-user">station_nord</span>
+      </button>
+      <button type="button" onclick="fillDemo('station_sud')" class="demo-btn">
+        <span class="demo-btn-role">Station Sud (Mansourah)</span>
+        <span class="demo-btn-user">station_sud</span>
+      </button>
+      <button type="button" onclick="fillDemo('station_centre')" class="demo-btn">
+        <span class="demo-btn-role">Station Centre (Tlemcen)</span>
+        <span class="demo-btn-user">station_centre</span>
+      </button>
+      <button type="button" onclick="fillDemo('commerce_mounia')" class="demo-btn">
+        <span class="demo-btn-role">Département Commerce</span>
+        <span class="demo-btn-user">commerce_mounia</span>
+      </button>
+      <button type="button" onclick="fillDemo('technique')" class="demo-btn">
+        <span class="demo-btn-role">Département Technique</span>
+        <span class="demo-btn-user">technique</span>
+      </button>
+      <button type="button" onclick="fillDemo('groupe_tech')" class="demo-btn">
+        <span class="demo-btn-role">Groupe Technique</span>
+        <span class="demo-btn-user">groupe_tech</span>
+      </button>
     </div>
   </details>
 </div>

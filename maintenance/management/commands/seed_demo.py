@@ -12,17 +12,25 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        old_locations = {
+            'Zone Industrielle Nord — Alger',
+            'Route Nationale 1 — Blida',
+            'Boulevard Central — Boumerdès',
+        }
         stations_spec = [
-            ('ST-01', 'Station Nord', 'Zone Industrielle Nord — Alger'),
-            ('ST-02', 'Station Sud', 'Route Nationale 1 — Blida'),
-            ('ST-03', 'Station Centre', 'Boulevard Central — Boumerdès'),
+            ('ST-01', 'Station Nord', 'Zone Industrielle Chetouane — Tlemcen'),
+            ('ST-02', 'Station Sud', 'Route de Mansourah — Tlemcen'),
+            ('ST-03', 'Station Centre', "Boulevard de l'Indépendance — Tlemcen"),
         ]
         stations = {}
         for code, name, location in stations_spec:
-            station, _ = Station.objects.get_or_create(
+            station, created = Station.objects.get_or_create(
                 code=code,
                 defaults={'name': name, 'location': location},
             )
+            if not created and station.location in old_locations:
+                station.location = location
+                station.save(update_fields=['location'])
             stations[code] = station
 
         users_spec = [

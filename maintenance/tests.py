@@ -10,12 +10,12 @@ class GmaoWorkflowAndPermissionsTests(TestCase):
         self.station_nord = Station.objects.create(
             code='ST-01',
             name='Station Nord',
-            location='Alger Nord',
+            location='Chetouane — Tlemcen',
         )
         self.station_sud = Station.objects.create(
             code='ST-02',
             name='Station Sud',
-            location='Blida',
+            location='Mansourah — Tlemcen',
         )
 
         self.user_nord = User.objects.create_user(
@@ -197,7 +197,7 @@ class AdminControlPanelTests(TestCase):
         self.station = Station.objects.create(
             code='ST-01',
             name='Station Nord',
-            location='Alger Nord',
+            location='Chetouane — Tlemcen',
         )
         self.admin_user = User.objects.create_user(
             username='admin',

@@ -1,6 +1,6 @@
 # GMAO Stations
 
-Application web Django légère de gestion des pannes techniques et des interventions de maintenance (**GMAO**) pour stations-service.
+Application web Django légère de gestion des pannes techniques et des interventions de maintenance (**GMAO**) pour les stations-service de la **Wilaya de Tlemcen** (périmètre mono-wilaya).
 
 - **Stack :** Python 3.11+ · Django (`>=5.0`) · SQLite (`db.sqlite3`) · Templates HTML Django + Tailwind CSS (CDN, sans build Node.js)
 - **Langue & fuseau horaire :** `fr-fr` · `Africa/Algiers`
@@ -34,6 +34,7 @@ Cette section sert de référence directe pour tout agent IA qui installe, véri
    - `db.sqlite3` et `.venv/` sont ignorés par `.gitignore`. Sur un clone neuf, la base SQLite n'existe pas encore : exécutez impérativement `python manage.py migrate` puis `python manage.py seed_demo`.
    - `seed_demo` (`maintenance/management/commands/seed_demo.py`) est **idempotent** (`get_or_create`) : il peut être relancé sans risque pour restaurer les données de démonstration.
 3. **Architecture & conventions du code :**
+   - **Périmètre géographique :** Application dédiée uniquement à la **Wilaya de Tlemcen** (mono-wilaya — ne pas ajouter de sélecteur multi-wilaya ni de données hors Tlemcen).
    - **Configuration Django :** `config/settings.py`, `config/urls.py` (`AUTH_USER_MODEL = 'maintenance.User'`, `LOGIN_URL = '/login/'`).
    - **Modèles (`maintenance/models.py`) :**
      - `Station` (`code`, `name`, `location`)
@@ -129,9 +130,9 @@ Tous les comptes créés par `seed_demo` utilisent le mot de passe **`demo1234`*
 
 | Identifiant | Mot de passe | Rôle | Espace après connexion |
 | :--- | :--- | :--- | :--- |
-| `station_nord` | `demo1234` | `STATION` (Station Nord — `ST-01`) | `/station/` |
-| `station_sud` | `demo1234` | `STATION` (Station Sud — `ST-02`) | `/station/` |
-| `station_centre` | `demo1234` | `STATION` (Station Centre — `ST-03`) | `/station/` |
+| `station_nord` | `demo1234` | `STATION` (Station Nord — Chetouane, Tlemcen — `ST-01`) | `/station/` |
+| `station_sud` | `demo1234` | `STATION` (Station Sud — Mansourah, Tlemcen — `ST-02`) | `/station/` |
+| `station_centre` | `demo1234` | `STATION` (Station Centre — Tlemcen — `ST-03`) | `/station/` |
 | `commerce_mounia` | `demo1234` | `COMMERCE` (Département Commerce) | `/commerce/` |
 | `technique` | `demo1234` | `TECHNIQUE` (Département Technique) | `/technique/` |
 | `groupe_tech` | `demo1234` | `GROUPE_TECHNIQUE` (Groupe Technique) | `/groupe/` |

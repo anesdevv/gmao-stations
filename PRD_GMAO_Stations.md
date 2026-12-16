@@ -1,7 +1,7 @@
 # Product Requirements Document: Station Technical Breakdown & Maintenance App
 
 ## Summary
-A lightweight, centralized single-organization web application that replaces manual Viber messages and paper intervention reports for managing technical breakdowns (*pannes techniques*) across stations. Stations log breakdowns directly into the system; *Département Commerce* validates and routes tickets to *Département Technique*; *Département Technique* dispatches a *Groupe Technique*; the field team submits a structured *Rapport d'intervention*; and *Commerce* routes the completed report back to *Technique* for permanent archiving. Designed as a simple, zero-setup school project built with Python.
+A lightweight, centralized single-organization web application dedicated to the **Wilaya of Tlemcen** (single-wilaya scope) that replaces manual Viber messages and paper intervention reports for managing technical breakdowns (*pannes techniques*) across stations. Stations log breakdowns directly into the system; *Département Commerce* validates and routes tickets to *Département Technique*; *Département Technique* dispatches a *Groupe Technique*; the field team submits a structured *Rapport d'intervention*; and *Commerce* routes the completed report back to *Technique* for permanent archiving. Designed as a simple, zero-setup school project built with Python.
 
 ---
 
@@ -154,7 +154,7 @@ Single login page (`/login/`) using Django's built-in authentication. Users are 
 
 ### Demo Seed Command (`python manage.py seed_demo`)
 Creates:
-- 3 Stations (`Station Nord`, `Station Sud`, `Station Centre`)
+- 3 Stations in Wilaya de Tlemcen (`Station Nord`, `Station Sud`, `Station Centre`)
 - 6 Users (`station_nord`, `station_sud`, `station_centre`, `commerce_mounia`, `technique`, `groupe_tech`) with password `demo1234`
 - 2 sample tickets at different stages for instant demonstration.
 

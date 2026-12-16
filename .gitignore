@@ -4,6 +4,8 @@ __pycache__/
 *$py.class
 *.sqlite3
 db.sqlite3
+staticfiles/
+.gemini/
 .DS_Store
 Thumbs.db
 .env

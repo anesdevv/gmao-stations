@@ -3,11 +3,10 @@ from django.core.exceptions import ValidationError
 
 from .models import InterventionReport, Station, Ticket, User
 
-INPUT_CLASSES = (
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm "
-    "text-slate-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-)
-TEXTAREA_CLASSES = INPUT_CLASSES + " min-h-[90px]"
+INPUT_CLASSES = "gmao-input"
+SELECT_CLASSES = "gmao-select"
+TEXTAREA_CLASSES = "gmao-textarea"
+CHECKBOX_CLASSES = "gmao-checkbox"
 
 
 class TicketCreateForm(forms.ModelForm):
@@ -24,13 +23,13 @@ class TicketCreateForm(forms.ModelForm):
         widgets = {
             'equipment': forms.TextInput(attrs={
                 'class': INPUT_CLASSES,
-                'placeholder': "Ex : Volucompteur n°2, Compresseur d'air, Groupe électrogène...",
+                'placeholder': "Ex : Volucompteur n°2, compresseur",
             }),
             'urgency': forms.Select(attrs={'class': INPUT_CLASSES}),
             'description': forms.Textarea(attrs={
                 'class': TEXTAREA_CLASSES,
                 'rows': 4,
-                'placeholder': "Décrivez les symptômes observés, messages d'erreur, arrêt partiel ou total...",
+                'placeholder': "Symptômes observés, arrêt partiel ou total",
             }),
         }
 
@@ -173,9 +172,9 @@ class AdminUserCreateForm(forms.ModelForm):
             'first_name': forms.TextInput(attrs={'class': INPUT_CLASSES}),
             'last_name': forms.TextInput(attrs={'class': INPUT_CLASSES}),
             'email': forms.EmailInput(attrs={'class': INPUT_CLASSES}),
-            'role': forms.Select(attrs={'class': INPUT_CLASSES}),
-            'station': forms.Select(attrs={'class': INPUT_CLASSES}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'h-4 w-4 rounded border-slate-300 text-slate-900'}),
+            'role': forms.Select(attrs={'class': SELECT_CLASSES}),
+            'station': forms.Select(attrs={'class': SELECT_CLASSES}),
+            'is_active': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -224,9 +223,9 @@ class AdminUserUpdateForm(forms.ModelForm):
             'first_name': forms.TextInput(attrs={'class': INPUT_CLASSES}),
             'last_name': forms.TextInput(attrs={'class': INPUT_CLASSES}),
             'email': forms.EmailInput(attrs={'class': INPUT_CLASSES}),
-            'role': forms.Select(attrs={'class': INPUT_CLASSES}),
-            'station': forms.Select(attrs={'class': INPUT_CLASSES}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'h-4 w-4 rounded border-slate-300 text-slate-900'}),
+            'role': forms.Select(attrs={'class': SELECT_CLASSES}),
+            'station': forms.Select(attrs={'class': SELECT_CLASSES}),
+            'is_active': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASSES}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -255,12 +254,12 @@ class StationForm(forms.ModelForm):
         labels = {
             'code': "Code station",
             'name': "Nom de la station",
-            'location': "Localisation",
+            'location': "Localisation (Wilaya de Tlemcen)",
         }
         widgets = {
             'code': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': "Ex : ST-04"}),
             'name': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': "Ex : Station Est"}),
-            'location': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': "Ex : Route de l'Est — Constantine"}),
+            'location': forms.TextInput(attrs={'class': INPUT_CLASSES, 'placeholder': "Ex : Chetouane, Mansourah, Maghnia — Tlemcen"}),
         }
 
 
